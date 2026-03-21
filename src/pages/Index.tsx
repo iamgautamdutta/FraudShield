@@ -1,12 +1,18 @@
-import { ShieldCheck, AlertTriangle, Activity, CreditCard, DollarSign, Target } from "lucide-react";
+import { ShieldCheck, AlertTriangle, Activity, CreditCard, DollarSign, Target, LogOut } from "lucide-react";
 import { StatCard } from "@/components/StatCard";
 import { TransactionTable } from "@/components/TransactionTable";
 import { FraudChart } from "@/components/FraudChart";
 import { CategoryChart } from "@/components/CategoryChart";
 import { AiAnalysisPanel } from "@/components/AiAnalysisPanel";
+import { FraudAlertBanner, useFraudAlerts } from "@/components/FraudAlertSystem";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
 import { stats } from "@/lib/mockData";
 
 const Index = () => {
+  const { user, signOut } = useAuth();
+  useFraudAlerts();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -26,12 +32,23 @@ const Index = () => {
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse-glow" />
               <span className="text-xs text-muted-foreground">Live monitoring</span>
             </div>
+            {user && (
+              <div className="flex items-center gap-2 ml-2">
+                <span className="text-xs text-muted-foreground hidden sm:inline">{user.email}</span>
+                <Button variant="ghost" size="sm" onClick={signOut} className="h-7 px-2 text-muted-foreground hover:text-foreground">
+                  <LogOut size={14} />
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="container px-4 py-6 space-y-6">
+        {/* Alert Banner */}
+        <FraudAlertBanner />
+
         {/* Stats Row */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           <StatCard title="Total Transactions" value={stats.totalTransactions.toLocaleString()} icon={Activity} trend="up" trendValue="12% today" />
