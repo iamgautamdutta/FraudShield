@@ -28,15 +28,6 @@ const Index = () => {
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse-glow" />
               <span className="text-xs text-muted-foreground">Live monitoring</span>
-            </div>
-            {user && (
-              <div className="flex items-center gap-2 ml-2">
-                <span className="text-xs text-muted-foreground hidden sm:inline">{user.email}</span>
-                <Button variant="ghost" size="sm" onClick={signOut} className="h-7 px-2 text-muted-foreground hover:text-foreground">
-                  <LogOut size={14} />
-                </Button>
-              </div>
-            )}
           </div>
         </div>
       </header>
