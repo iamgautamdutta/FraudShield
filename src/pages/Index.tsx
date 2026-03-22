@@ -5,10 +5,12 @@ import { FraudChart } from "@/components/FraudChart";
 import { CategoryChart } from "@/components/CategoryChart";
 import { AiAnalysisPanel } from "@/components/AiAnalysisPanel";
 import { FraudAlertBanner, useFraudAlerts } from "@/components/FraudAlertSystem";
+import { SettingsPanel, useAlertSettings } from "@/components/SettingsPanel";
 import { stats } from "@/lib/mockData";
 
 const Index = () => {
-  useFraudAlerts();
+  const { settings, update: updateSettings } = useAlertSettings();
+  useFraudAlerts(settings);
 
   return (
     <div className="min-h-screen bg-background">
@@ -24,9 +26,12 @@ const Index = () => {
               <p className="text-[10px] text-muted-foreground">Real-time fraud detection</p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse-glow" />
-            <span className="text-xs text-muted-foreground">Live monitoring</span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-primary animate-pulse-glow" />
+              <span className="text-xs text-muted-foreground">Live monitoring</span>
+            </div>
+            <SettingsPanel settings={settings} onUpdate={updateSettings} />
           </div>
         </div>
       </header>
@@ -34,7 +39,7 @@ const Index = () => {
       {/* Main Content */}
       <main className="container px-4 py-6 space-y-6">
         {/* Alert Banner */}
-        <FraudAlertBanner />
+        {settings.enableBannerAlerts && <FraudAlertBanner threshold={settings.riskThreshold} />}
 
         {/* Stats Row */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
