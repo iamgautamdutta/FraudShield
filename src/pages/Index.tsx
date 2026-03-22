@@ -24,10 +24,9 @@ const Index = () => {
               <p className="text-[10px] text-muted-foreground">Real-time fraud detection</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse-glow" />
-              <span className="text-xs text-muted-foreground">Live monitoring</span>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-primary animate-pulse-glow" />
+            <span className="text-xs text-muted-foreground">Live monitoring</span>
           </div>
         </div>
       </header>
