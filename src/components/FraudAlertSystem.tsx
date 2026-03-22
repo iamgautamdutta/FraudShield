@@ -2,17 +2,17 @@ import { useEffect, useRef } from "react";
 import { transactions } from "@/lib/mockData";
 import { toast } from "sonner";
 import { ShieldAlert } from "lucide-react";
+import type { AlertSettings } from "@/components/SettingsPanel";
 
-export function useFraudAlerts() {
+export function useFraudAlerts(settings: AlertSettings) {
   const hasRun = useRef(false);
 
   useEffect(() => {
-    if (hasRun.current) return;
+    if (hasRun.current || !settings.enableToastAlerts) return;
     hasRun.current = true;
 
-    const highRisk = transactions.filter((tx) => tx.riskScore > 70);
-    
-    // Stagger alerts for realism
+    const highRisk = transactions.filter((tx) => tx.riskScore > settings.riskThreshold);
+
     highRisk.forEach((tx, i) => {
       setTimeout(() => {
         toast.error(`🚨 High-Risk Transaction Detected`, {
@@ -32,8 +32,8 @@ export function useFraudAlerts() {
   }, []);
 }
 
-export function FraudAlertBanner() {
-  const highRiskCount = transactions.filter((tx) => tx.riskScore > 70).length;
+export function FraudAlertBanner({ threshold = 70 }: { threshold?: number }) {
+  const highRiskCount = transactions.filter((tx) => tx.riskScore > threshold).length;
 
   if (highRiskCount === 0) return null;
 
