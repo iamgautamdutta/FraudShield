@@ -1,16 +1,13 @@
-import { ShieldCheck, AlertTriangle, Activity, CreditCard, DollarSign, Target, LogOut } from "lucide-react";
+import { ShieldCheck, AlertTriangle, Activity, CreditCard, DollarSign, Target } from "lucide-react";
 import { StatCard } from "@/components/StatCard";
 import { TransactionTable } from "@/components/TransactionTable";
 import { FraudChart } from "@/components/FraudChart";
 import { CategoryChart } from "@/components/CategoryChart";
 import { AiAnalysisPanel } from "@/components/AiAnalysisPanel";
 import { FraudAlertBanner, useFraudAlerts } from "@/components/FraudAlertSystem";
-import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
 import { stats } from "@/lib/mockData";
 
 const Index = () => {
-  const { user, signOut } = useAuth();
   useFraudAlerts();
 
   return (
