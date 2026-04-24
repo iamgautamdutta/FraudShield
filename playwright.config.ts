@@ -7,6 +7,6 @@ export default createLovableConfig({
   // use: {
   //   baseURL: 'http://localhost:3000',
   // },
-});
+}); 
 
 
