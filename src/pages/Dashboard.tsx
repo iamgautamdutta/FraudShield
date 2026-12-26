@@ -25,13 +25,17 @@ const STATUS_BADGE = {
 } as const;
 
 export default function Dashboard() {
-  const { items, settings, openTransaction } = useFraud();
+  const { items, settings, simulatedCount, openTransaction } = useFraud();
 
   const flaggedQueue = items
     .filter((tx) => tx.riskScore >= settings.riskThreshold && tx.status !== "legitimate")
     .sort((a, b) => b.riskScore - a.riskScore);
 
   const liveFraudCount = items.filter((tx) => tx.status === "fraudulent").length;
+  const baselineFraud = 3; // TXN-007, TXN-001, TXN-003
+  const fraudDelta = liveFraudCount - baselineFraud;
+  const dynamicTotalTx = stats.totalTransactions + simulatedCount;
+  const dynamicFlagged = stats.fraudDetected + fraudDelta;
 
   const cardSummary = Object.values(
     items.reduce<Record<string, { last4: string; txCount: number; alerts: number; volume: number }>>(
@@ -95,12 +99,15 @@ export default function Dashboard() {
         {[
           {
             label: "Total transactions",
-            value: stats.totalTransactions.toLocaleString(),
-            hint: `${stats.activeCards.toLocaleString()} active cards`,
+            value: dynamicTotalTx.toLocaleString(),
+            hint:
+              simulatedCount > 0
+                ? `+${simulatedCount} simulated added locally`
+                : `${stats.activeCards.toLocaleString()} active cards`,
           },
           {
             label: "Flagged in window",
-            value: stats.fraudDetected.toString(),
+            value: dynamicFlagged.toString(),
             hint: `${liveFraudCount} confirmed in ledger`,
           },
           {

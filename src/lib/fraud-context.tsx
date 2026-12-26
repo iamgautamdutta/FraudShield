@@ -19,6 +19,7 @@ const DEFAULT_SETTINGS: AlertSettings = {
 };
 
 const SETTINGS_KEY = "fraudshield-settings-v2";
+const LEDGER_KEY = "fraudshield-ledger-v2";
 
 function loadSettings(): AlertSettings {
   try {
@@ -29,9 +30,29 @@ function loadSettings(): AlertSettings {
   }
 }
 
+function loadTransactions(): Transaction[] {
+  try {
+    const raw = window.localStorage.getItem(LEDGER_KEY);
+    if (!raw) return initialTransactions;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? (parsed as Transaction[]) : initialTransactions;
+  } catch {
+    return initialTransactions;
+  }
+}
+
+function saveTransactions(items: Transaction[]) {
+  try {
+    window.localStorage.setItem(LEDGER_KEY, JSON.stringify(items));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 interface FraudContextValue {
   items: Transaction[];
   settings: AlertSettings;
+  simulatedCount: number;
   updateSettings: (patch: Partial<AlertSettings>) => void;
   resetSettings: () => void;
   setTransactionStatus: (id: string, status: TransactionStatus) => void;
@@ -45,7 +66,7 @@ interface FraudContextValue {
 const FraudContext = createContext<FraudContextValue | null>(null);
 
 export function FraudProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<Transaction[]>(initialTransactions);
+  const [items, setItems] = useState<Transaction[]>(loadTransactions);
   const [settings, setSettings] = useState<AlertSettings>(loadSettings);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -71,15 +92,28 @@ export function FraudProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setTransactionStatus = useCallback((id: string, status: TransactionStatus) => {
-    setItems((prev) => prev.map((tx) => (tx.id === id ? { ...tx, status } : tx)));
+    setItems((prev) => {
+      const next = prev.map((tx) => (tx.id === id ? { ...tx, status } : tx));
+      saveTransactions(next);
+      return next;
+    });
   }, []);
 
   const addTransaction = useCallback((tx: Transaction) => {
-    setItems((prev) => [tx, ...prev]);
+    setItems((prev) => {
+      const next = [tx, ...prev];
+      saveTransactions(next);
+      return next;
+    });
   }, []);
 
   const resetTransactions = useCallback(() => {
     setItems(initialTransactions);
+    try {
+      window.localStorage.removeItem(LEDGER_KEY);
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   const openTransaction = useCallback((tx: Transaction | string) => {
@@ -89,12 +123,14 @@ export function FraudProvider({ children }: { children: ReactNode }) {
   const closeTransaction = useCallback(() => setSelectedId(null), []);
 
   const selectedTx = selectedId ? items.find((tx) => tx.id === selectedId) ?? null : null;
+  const simulatedCount = Math.max(0, items.length - initialTransactions.length);
 
   return (
     <FraudContext.Provider
       value={{
         items,
         settings,
+        simulatedCount,
         updateSettings,
         resetSettings,
         setTransactionStatus,
