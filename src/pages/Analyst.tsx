@@ -118,7 +118,7 @@ export default function Analyst() {
             </p>
           </div>
 
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5 pt-6">
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
                 <p className="font-display text-[22px] text-[#0f172a]">
