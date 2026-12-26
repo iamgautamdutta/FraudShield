@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { RotateCcw, Search } from "lucide-react";
+import { Download, RotateCcw, Search } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
+import { SimulateTransactionDialog } from "@/components/SimulateTransactionDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFraud } from "@/lib/fraud-context";
@@ -23,8 +25,9 @@ const STATUS_BADGE = {
 
 export default function Transactions() {
   const { items, openTransaction, resetTransactions } = useFraud();
+  const [searchParams] = useSearchParams();
   const [filter, setFilter] = useState<"all" | TransactionStatus>("all");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [sortBy, setSortBy] = useState<"risk" | "amount">("risk");
 
   const filtered = useMemo(() => {
@@ -43,6 +46,30 @@ export default function Transactions() {
       .sort((a, b) => (sortBy === "risk" ? b.riskScore - a.riskScore : b.amount - a.amount));
   }, [items, filter, query, sortBy]);
 
+  function exportCsv() {
+    const header = ["ID", "Timestamp", "Merchant", "Category", "Location", "Card", "Amount", "RiskScore", "Status"];
+    const rows = filtered.map((tx) => [
+      tx.id,
+      tx.timestamp,
+      `"${tx.merchant.replace(/"/g, '""')}"`,
+      tx.category,
+      `"${tx.location.replace(/"/g, '""')}"`,
+      `****${tx.cardLast4}`,
+      tx.amount.toFixed(2),
+      tx.riskScore,
+      tx.status,
+    ]);
+    const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "fraudshield-transactions.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${filtered.length} rows to CSV.`);
+  }
+
   return (
     <div className="space-y-7">
       {/* Header */}
@@ -55,22 +82,35 @@ export default function Transactions() {
             Transactions
           </h1>
           <p className="mt-2 text-[14px] text-[#475569]">
-            Click any row to inspect why it scored the way it did and record an analyst decision.
+            Inspect flagged charges, simulate a custom transaction, or export the filtered queue.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            resetTransactions();
-            toast.success("Sample decisions reset.");
-          }}
-          className="h-9 gap-1.5 rounded-md border-[#cbd5e1] bg-white px-3.5 text-[12.5px] font-medium text-[#0f172a] hover:bg-[#eef2f6]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset demo data
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={exportCsv}
+            className="h-9 gap-1.5 rounded-md border-[#cbd5e1] bg-white px-3.5 text-[12.5px] font-medium text-[#0f172a] hover:bg-[#eef2f6]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              resetTransactions();
+              toast.success("Sample decisions reset.");
+            }}
+            className="h-9 gap-1.5 rounded-md border-[#cbd5e1] bg-white px-3.5 text-[12.5px] font-medium text-[#0f172a] hover:bg-[#eef2f6]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset
+          </Button>
+          <SimulateTransactionDialog />
+        </div>
       </div>
 
       {/* Filter Toolbar */}
@@ -99,7 +139,7 @@ export default function Transactions() {
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search merchant, ID, city…"
+              placeholder="Search merchant, ID, card…"
               aria-label="Search transactions"
               className="h-9 rounded-md border-[#cbd5e1] bg-white pl-8 text-[13px] text-[#0f172a] placeholder:text-[#94a3b8]"
             />

@@ -3,6 +3,7 @@ import { AlertCircle, ArrowRight, ChevronRight } from "lucide-react";
 
 import { CategoryChart } from "@/components/CategoryChart";
 import { FraudChart } from "@/components/FraudChart";
+import { SimulateTransactionDialog } from "@/components/SimulateTransactionDialog";
 import { Button } from "@/components/ui/button";
 import { useFraud } from "@/lib/fraud-context";
 import { stats } from "@/lib/mockData";
@@ -22,6 +23,21 @@ export default function Dashboard() {
     .sort((a, b) => b.riskScore - a.riskScore);
 
   const liveFraudCount = items.filter((tx) => tx.status === "fraudulent").length;
+
+  // Aggregate exposure by card last4
+  const cardSummary = Object.values(
+    items.reduce<Record<string, { last4: string; txCount: number; alerts: number; volume: number }>>(
+      (acc, tx) => {
+        const entry = acc[tx.cardLast4] ?? { last4: tx.cardLast4, txCount: 0, alerts: 0, volume: 0 };
+        entry.txCount += 1;
+        if (tx.riskScore >= settings.riskThreshold && tx.status !== "legitimate") entry.alerts += 1;
+        entry.volume += tx.amount;
+        acc[tx.cardLast4] = entry;
+        return acc;
+      },
+      {},
+    ),
+  ).sort((a, b) => b.alerts - a.alerts || b.volume - a.volume);
 
   return (
     <div className="space-y-8">
@@ -48,17 +64,11 @@ export default function Dashboard() {
           >
             <Link to="/settings">Alert rules ({settings.riskThreshold}+)</Link>
           </Button>
-          <Button
-            asChild
-            size="sm"
-            className="h-9 rounded-md border-0 bg-[#0f172a] px-4 text-[13px] font-medium text-white hover:bg-[#1e293b]"
-          >
-            <Link to="/transactions">View all transactions</Link>
-          </Button>
+          <SimulateTransactionDialog />
         </div>
       </div>
 
-      {/* Quiet, actionable alert strip (no popup toast flood!) */}
+      {/* Quiet alert strip */}
       {settings.enableBannerAlerts && flaggedQueue.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#fecdd3] bg-[#fff1f2] px-4 py-3">
           <div className="flex items-center gap-2.5 text-[13px] font-medium text-[#9f1239]">
@@ -116,6 +126,47 @@ export default function Dashboard() {
         <FraudChart />
         <CategoryChart />
       </div>
+
+      {/* Card Exposure Summary */}
+      <section className="ledger-card rounded-lg p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[14px] font-semibold text-[#0f172a]">Card risk concentration</h2>
+            <p className="mt-0.5 text-[12px] text-[#64748b]">
+              Click any card to filter the transaction ledger to its activity.
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {cardSummary.map((card) => (
+            <Link
+              key={card.last4}
+              to={`/transactions?q=${card.last4}`}
+              className="group rounded-md border border-[#e5e9ef] bg-[#f8fafc] p-3.5 transition-colors hover:border-[#1d4ed8] hover:bg-white"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[13px] font-semibold text-[#0f172a]">
+                  •••• {card.last4}
+                </span>
+                <span
+                  className={cn(
+                    "rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold",
+                    card.alerts > 0
+                      ? "bg-[#ffe4e6] text-[#9f1239]"
+                      : "bg-[#d1fae5] text-[#065f46]",
+                  )}
+                >
+                  {card.alerts > 0 ? `${card.alerts} alert${card.alerts > 1 ? "s" : ""}` : "Clean"}
+                </span>
+              </div>
+              <p className="mt-2 font-mono text-[12px] text-[#475569] tabular-nums">
+                ${card.volume.toLocaleString("en-US", { minimumFractionDigits: 2 })} ·{" "}
+                {card.txCount} txns
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Compact Priority Queue */}
       <section className="ledger-card overflow-hidden rounded-lg">

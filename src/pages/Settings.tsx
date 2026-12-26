@@ -1,5 +1,16 @@
 import { Link } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -12,8 +23,17 @@ export default function Settings() {
 
   const wouldFlag = items.filter((tx) => tx.riskScore >= settings.riskThreshold);
 
+  const chartData = [...items]
+    .sort((a, b) => a.riskScore - b.riskScore)
+    .map((tx) => ({
+      id: tx.id.replace("TXN-", "#"),
+      merchant: tx.merchant,
+      score: tx.riskScore,
+      flagged: tx.riskScore >= settings.riskThreshold,
+    }));
+
   return (
-    <div className="max-w-2xl space-y-7">
+    <div className="max-w-3xl space-y-7">
       <div className="border-b border-[#e2e6ec] pb-6">
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#64748b]">
           Configuration
@@ -22,18 +42,18 @@ export default function Settings() {
           Alert rules
         </h1>
         <p className="mt-2 text-[14px] text-[#475569]">
-          Tune risk sensitivity and preview how many transactions cross the threshold.
+          Tune risk sensitivity and watch which transactions cross the alert line in real time.
         </p>
       </div>
 
       <div className="ledger-card divide-y divide-[#eef1f5] rounded-lg">
-        {/* Risk Threshold */}
+        {/* Risk Threshold + Live Distribution Chart */}
         <div className="p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-[14px] font-semibold text-[#0f172a]">Risk score threshold</h2>
               <p className="mt-1 text-[12.5px] text-[#64748b]">
-                Transactions scoring at or above this value appear in the priority review queue.
+                Transactions scoring at or above this value trigger review alerts.
               </p>
             </div>
             <span className="rounded bg-[#eff6ff] px-2.5 py-1 font-mono text-[14px] font-semibold text-[#1d4ed8] tabular-nums">
@@ -56,11 +76,54 @@ export default function Settings() {
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#e5e9ef] bg-[#f8fafc] px-4 py-3 text-[12.5px]">
+          {/* Live Threshold Chart */}
+          <div className="mt-6 h-[190px] w-full rounded-md border border-[#eef1f5] bg-[#fbfcfd] p-3">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 10, right: 12, left: -26, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ecf2" />
+                <XAxis
+                  dataKey="id"
+                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  tick={{ fontSize: 10, fill: "#94a3b8" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: "#f1f5f9" }}
+                  contentStyle={{
+                    background: "#0f172a",
+                    border: "none",
+                    borderRadius: "6px",
+                    fontSize: "12px",
+                    color: "#f8fafc",
+                  }}
+                  formatter={(value: number) => [`${value}/100`, "Risk score"]}
+                />
+                <ReferenceLine
+                  y={settings.riskThreshold}
+                  stroke="#1d4ed8"
+                  strokeDasharray="4 4"
+                  strokeWidth={1.5}
+                />
+                <Bar dataKey="score" radius={[3, 3, 0, 0]} maxBarSize={32}>
+                  {chartData.map((entry) => (
+                    <Cell key={entry.id} fill={entry.flagged ? "#be123c" : "#059669"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#e5e9ef] bg-[#f8fafc] px-4 py-3 text-[12.5px]">
             <span className="text-[#475569]">
-              Matches{" "}
-              <strong className="font-mono text-[#0f172a]">{wouldFlag.length}</strong> of{" "}
-              {items.length} sample transactions.
+              Flagging{" "}
+              <strong className="font-mono text-[#be123c]">{wouldFlag.length}</strong> of{" "}
+              {items.length} sample transactions (green = approved, crimson = flagged).
             </span>
             <Link to="/transactions" className="font-medium text-[#1d4ed8] hover:underline">
               Inspect queue →

@@ -35,6 +35,7 @@ interface FraudContextValue {
   updateSettings: (patch: Partial<AlertSettings>) => void;
   resetSettings: () => void;
   setTransactionStatus: (id: string, status: TransactionStatus) => void;
+  addTransaction: (tx: Transaction) => void;
   resetTransactions: () => void;
   selectedTx: Transaction | null;
   openTransaction: (tx: Transaction | string) => void;
@@ -73,6 +74,10 @@ export function FraudProvider({ children }: { children: ReactNode }) {
     setItems((prev) => prev.map((tx) => (tx.id === id ? { ...tx, status } : tx)));
   }, []);
 
+  const addTransaction = useCallback((tx: Transaction) => {
+    setItems((prev) => [tx, ...prev]);
+  }, []);
+
   const resetTransactions = useCallback(() => {
     setItems(initialTransactions);
   }, []);
@@ -93,6 +98,7 @@ export function FraudProvider({ children }: { children: ReactNode }) {
         updateSettings,
         resetSettings,
         setTransactionStatus,
+        addTransaction,
         resetTransactions,
         selectedTx,
         openTransaction,

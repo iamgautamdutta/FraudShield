@@ -1,10 +1,14 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 
 import { FraudBrand } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { useFraud } from "@/lib/fraud-context";
-import { stats } from "@/lib/mockData";
+import { stats, transactions } from "@/lib/mockData";
+import { cn } from "@/lib/utils";
+
+const HERO_CASES = ["TXN-007", "TXN-001", "TXN-005"] as const;
 
 const METRIC_GUIDES = [
   {
@@ -37,19 +41,19 @@ const WORKFLOW = [
   {
     step: "Overview",
     title: "Spot volume spikes fast",
-    desc: "Compare hourly fraud against legitimate traffic and see which merchant categories drive chargeback risk.",
+    desc: "Compare hourly fraud traffic, see fraud rates by merchant category, and spot compromised cards at a glance.",
     to: "/dashboard",
   },
   {
     step: "Transactions",
-    title: "Inspect why a charge flagged",
-    desc: "Search, filter, and open any case slip to review exact risk points — then approve, hold, or confirm fraud.",
+    title: "Inspect, decide & simulate",
+    desc: "Filter cases, export CSV reports, review exact risk points, or test any custom transaction against the scoring engine.",
     to: "/transactions",
   },
   {
     step: "Alert rules",
-    title: "Tune sensitivity in real time",
-    desc: "Adjust the score cutoff and immediately preview how many queued transactions trigger an alert.",
+    title: "Tune sensitivity visually",
+    desc: "Move the risk cutoff slider and watch the live distribution chart show which charges cross into review.",
     to: "/settings",
   },
 ];
@@ -57,11 +61,36 @@ const WORKFLOW = [
 export default function Landing() {
   const navigate = useNavigate();
   const { openTransaction } = useFraud();
+  const [activeCaseId, setActiveCaseId] = useState<(typeof HERO_CASES)[number]>("TXN-007");
 
-  function inspectSampleCase() {
+  const activeCase =
+    transactions.find((t) => t.id === activeCaseId) ?? transactions[0];
+
+  function inspectCase(id: string) {
     navigate("/transactions");
-    window.setTimeout(() => openTransaction("TXN-007"), 50);
+    window.setTimeout(() => openTransaction(id), 50);
   }
+
+  const badgeClass =
+    activeCase.status === "fraudulent"
+      ? "bg-[#ffe4e6] text-[#9f1239]"
+      : activeCase.status === "pending"
+        ? "bg-[#fef3c7] text-[#92400e]"
+        : "bg-[#d1fae5] text-[#065f46]";
+
+  const badgeLabel =
+    activeCase.status === "fraudulent"
+      ? "Flagged fraud"
+      : activeCase.status === "pending"
+        ? "Needs review"
+        : "Approved";
+
+  const scoreTone =
+    activeCase.riskScore >= 80
+      ? { text: "text-[#be123c]", bar: "bg-[#be123c]" }
+      : activeCase.riskScore >= 60
+        ? { text: "text-[#b45309]", bar: "bg-[#d97706]" }
+        : { text: "text-[#047857]", bar: "bg-[#059669]" };
 
   return (
     <div className="min-h-screen bg-[#f6f7f9] text-[#0f172a]">
@@ -137,10 +166,10 @@ export default function Landing() {
                 type="button"
                 variant="outline"
                 size="lg"
-                onClick={inspectSampleCase}
+                onClick={() => inspectCase(activeCase.id)}
                 className="h-11 rounded-md border-[#cbd5e1] bg-white px-5 text-[14px] font-medium text-[#0f172a] hover:bg-[#eef2f6]"
               >
-                Inspect sample case
+                Inspect {activeCase.id}
               </Button>
             </div>
 
@@ -149,7 +178,7 @@ export default function Landing() {
                 <Check className="h-3.5 w-3.5 text-[#1d4ed8]" /> Explained risk factors
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[#1d4ed8]" /> Interactive review queue
+                <Check className="h-3.5 w-3.5 text-[#1d4ed8]" /> Live transaction simulator
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-[#1d4ed8]" /> Runs fully client-side
@@ -157,15 +186,43 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* Authentic Financial Case Slip Preview */}
+          {/* Interactive Case Slip Preview */}
           <div className="lg:col-span-6">
+            {/* Case Tabs */}
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <div className="inline-flex rounded-md border border-[#dde2e9] bg-[#eef0f4] p-0.5 font-mono text-[11px]">
+                {HERO_CASES.map((id) => {
+                  const tx = transactions.find((t) => t.id === id);
+                  const active = activeCaseId === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setActiveCaseId(id)}
+                      className={cn(
+                        "rounded px-2.5 py-1 transition-colors",
+                        active
+                          ? "bg-white font-semibold text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
+                          : "text-[#64748b] hover:text-[#0f172a]",
+                      )}
+                    >
+                      {id} · {tx?.category}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="hidden font-mono text-[10.5px] text-[#64748b] sm:inline">
+                Interactive slip
+              </span>
+            </div>
+
             <div className="ledger-sheet overflow-hidden rounded-lg">
               <div className="flex items-center justify-between border-b border-[#e5e9ef] bg-[#f8fafc] px-5 py-3">
                 <span className="font-mono text-[11px] text-[#64748b]">
-                  Case TXN-007 · Card •••• 4821
+                  Case {activeCase.id} · Card •••• {activeCase.cardLast4}
                 </span>
-                <span className="rounded bg-[#ffe4e6] px-2 py-0.5 text-[10.5px] font-semibold text-[#9f1239]">
-                  Flagged fraud
+                <span className={cn("rounded px-2 py-0.5 text-[10.5px] font-semibold", badgeClass)}>
+                  {badgeLabel}
                 </span>
               </div>
 
@@ -173,18 +230,24 @@ export default function Landing() {
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#eef1f5] pb-5">
                   <div>
                     <p className="text-[12px] font-medium text-[#64748b]">
-                      Wire Transfer · Minsk, BY
+                      {activeCase.merchant} · {activeCase.location}
                     </p>
                     <p className="mt-1 font-mono text-[32px] font-semibold leading-none tracking-tight text-[#0f172a] tabular-nums">
-                      $6,500.00
+                      ${activeCase.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748b]">
                       Risk score
                     </p>
-                    <p className="mt-0.5 font-mono text-[32px] font-semibold leading-none text-[#be123c] tabular-nums">
-                      95<span className="text-[13px] font-normal text-[#94a3b8]">/100</span>
+                    <p
+                      className={cn(
+                        "mt-0.5 font-mono text-[32px] font-semibold leading-none tabular-nums",
+                        scoreTone.text,
+                      )}
+                    >
+                      {activeCase.riskScore}
+                      <span className="text-[13px] font-normal text-[#94a3b8]">/100</span>
                     </p>
                   </div>
                 </div>
@@ -194,38 +257,24 @@ export default function Landing() {
                 </p>
 
                 <div className="mt-3 space-y-3">
-                  {[
-                    {
-                      label: "Cross-border mismatch",
-                      detail: "Location differs from cardholder’s registered home region.",
-                      pts: "+38",
-                      pct: 38,
-                    },
-                    {
-                      label: "Amount anomaly",
-                      detail: "19× higher than the card’s 90-day average charge.",
-                      pts: "+31",
-                      pct: 31,
-                    },
-                    {
-                      label: "Velocity spike",
-                      detail: "3 high-risk attempts within 22 minutes on •••• 4821.",
-                      pts: "+26",
-                      pct: 26,
-                    },
-                  ].map((item) => (
+                  {activeCase.riskFactors.map((item) => (
                     <div key={item.label}>
                       <div className="flex items-center justify-between text-[12.5px]">
                         <span className="font-semibold text-[#0f172a]">{item.label}</span>
-                        <span className="font-mono text-[12px] font-semibold text-[#be123c] tabular-nums">
-                          {item.pts} pts
+                        <span
+                          className={cn(
+                            "font-mono text-[12px] font-semibold tabular-nums",
+                            scoreTone.text,
+                          )}
+                        >
+                          +{item.impact} pts
                         </span>
                       </div>
                       <p className="mt-0.5 text-[11.5px] text-[#64748b]">{item.detail}</p>
                       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-[#eef1f5]">
                         <div
-                          className="h-full bg-[#be123c]"
-                          style={{ width: `${Math.min(100, item.pct * 2.2)}%` }}
+                          className={cn("h-full transition-all duration-300", scoreTone.bar)}
+                          style={{ width: `${Math.min(100, item.impact * 2.2)}%` }}
                         />
                       </div>
                     </div>
@@ -234,7 +283,7 @@ export default function Landing() {
 
                 <button
                   type="button"
-                  onClick={inspectSampleCase}
+                  onClick={() => inspectCase(activeCase.id)}
                   className="mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#1d4ed8] hover:underline"
                 >
                   Open full case &amp; record analyst decision
@@ -254,7 +303,10 @@ export default function Landing() {
             { value: stats.totalTransactions.toLocaleString(), label: "Simulated transactions" },
             { value: `${stats.modelPrecision}%`, label: "Model precision" },
             { value: "0.12%", label: "False positive rate" },
-            { value: `$${(stats.amountSaved / 1_000_000).toFixed(1)}M`, label: "Estimated loss prevented" },
+            {
+              value: `$${(stats.amountSaved / 1_000_000).toFixed(1)}M`,
+              label: "Estimated loss prevented",
+            },
           ].map((stat, idx) => (
             <div key={stat.label} className={idx === 0 ? "py-2 sm:pr-6" : "py-2 sm:px-6"}>
               <p className="font-mono text-xl font-semibold tracking-tight text-[#0f172a] tabular-nums">
@@ -329,7 +381,8 @@ export default function Landing() {
                     </p>
                   </div>
                   <span className="mt-5 inline-flex items-center gap-1 text-[12px] font-medium text-[#0f172a] group-hover:text-[#1d4ed8]">
-                    Open <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    Open{" "}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>
               ))}
@@ -348,8 +401,8 @@ export default function Landing() {
                 Explore the risk console right in your browser.
               </h2>
               <p className="mt-3 text-[14px] leading-relaxed text-[#cbd5e1]">
-                Filter flagged transactions, inspect risk point breakdowns, record analyst
-                decisions, and test threshold rules against simulated card data.
+                Filter flagged transactions, test custom charges with the risk simulator, record
+                analyst decisions, and tune alert thresholds visually.
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-3">
@@ -364,13 +417,12 @@ export default function Landing() {
                 </Link>
               </Button>
               <Button
-                type="button"
+                asChild
                 variant="outline"
                 size="lg"
-                onClick={inspectSampleCase}
                 className="h-11 rounded-md border-[#334155] bg-transparent px-5 text-[14px] font-medium text-white hover:bg-[#1e293b]"
               >
-                Inspect TXN-007
+                <Link to="/transactions">Test a charge</Link>
               </Button>
             </div>
           </div>
