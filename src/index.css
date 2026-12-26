@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    /* Cool Swiss ledger palette — calm, crisp, high-contrast financial UI */
+    /* Light mode — cool Swiss financial ledger */
     --background: 220 20% 97%;
     --foreground: 222 47% 11%;
 
@@ -41,14 +41,132 @@
 
     --radius: 0.5rem;
 
-    --sidebar-background: 220 20% 95%;
-    --sidebar-foreground: 222 25% 24%;
-    --sidebar-primary: 222 47% 11%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 0 0% 100%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 216 18% 88%;
-    --sidebar-ring: 221 76% 44%;
+    /* Semantic FraudShield tokens */
+    --fs-canvas: #f6f7f9;
+    --fs-rail: #eef0f4;
+    --fs-rail-hover: #e5e8ee;
+    --fs-sheet: #ffffff;
+    --fs-subtle: #f8fafc;
+    --fs-border: #e2e6ec;
+    --fs-border-strong: #cbd5e1;
+    --fs-divider: #eef1f5;
+    --fs-ink: #0f172a;
+    --fs-ink-soft: #334155;
+    --fs-body: #475569;
+    --fs-muted: #64748b;
+    --fs-faint: #94a3b8;
+    --fs-brand-bg: #0f172a;
+    --fs-brand-bg-hover: #1e293b;
+    --fs-brand-fg: #ffffff;
+    --fs-cobalt: #1d4ed8;
+    --fs-cobalt-hover: #1e40af;
+    --fs-cobalt-soft: #eff6ff;
+    --fs-cobalt-border: #bfdbfe;
+    --fs-danger: #be123c;
+    --fs-danger-text: #9f1239;
+    --fs-danger-soft: #ffe4e6;
+    --fs-danger-banner: #fff1f2;
+    --fs-danger-border: #fecdd3;
+    --fs-warn: #d97706;
+    --fs-warn-text: #92400e;
+    --fs-warn-soft: #fef3c7;
+    --fs-warn-banner: #fffbeb;
+    --fs-warn-border: #fde68a;
+    --fs-ok: #059669;
+    --fs-ok-text: #065f46;
+    --fs-ok-soft: #d1fae5;
+    --fs-ok-banner: #ecfdf5;
+    --fs-ok-border: #a7f3d0;
+    --fs-cta-bg: #0f172a;
+    --fs-cta-fg: #ffffff;
+    --fs-cta-muted: #cbd5e1;
+    --fs-shadow-sheet:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 14px 36px -14px rgba(15, 23, 42, 0.1);
+    --fs-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03);
+    color-scheme: light;
+  }
+
+  .dark {
+    /* Dark mode — restrained charcoal slate ledger (no purple/neon) */
+    --background: 215 24% 8%;
+    --foreground: 210 25% 93%;
+
+    --card: 215 21% 11%;
+    --card-foreground: 210 25% 93%;
+
+    --popover: 215 21% 11%;
+    --popover-foreground: 210 25% 93%;
+
+    --primary: 210 25% 93%;
+    --primary-foreground: 215 24% 8%;
+
+    --secondary: 215 18% 16%;
+    --secondary-foreground: 210 20% 88%;
+
+    --muted: 215 18% 16%;
+    --muted-foreground: 215 14% 62%;
+
+    --accent: 213 94% 64%;
+    --accent-foreground: 215 24% 8%;
+
+    --destructive: 349 85% 63%;
+    --destructive-foreground: 215 24% 8%;
+
+    --warning: 38 92% 58%;
+    --warning-foreground: 215 24% 8%;
+
+    --success: 160 64% 48%;
+    --success-foreground: 215 24% 8%;
+
+    --border: 215 16% 20%;
+    --input: 215 16% 23%;
+    --ring: 213 94% 64%;
+
+    /* Semantic FraudShield tokens — dark */
+    --fs-canvas: #0d1117;
+    --fs-rail: #11161d;
+    --fs-rail-hover: #1b222c;
+    --fs-sheet: #151b23;
+    --fs-subtle: #1b222c;
+    --fs-border: #262f3b;
+    --fs-border-strong: #374353;
+    --fs-divider: #212934;
+    --fs-ink: #e6edf3;
+    --fs-ink-soft: #cbd5e1;
+    --fs-body: #a3b1c2;
+    --fs-muted: #8494a7;
+    --fs-faint: #64748b;
+    --fs-brand-bg: #e6edf3;
+    --fs-brand-bg-hover: #ffffff;
+    --fs-brand-fg: #0d1117;
+    --fs-cobalt: #60a5fa;
+    --fs-cobalt-hover: #3b82f6;
+    --fs-cobalt-soft: rgba(59, 130, 246, 0.14);
+    --fs-cobalt-border: rgba(96, 165, 250, 0.35);
+    --fs-danger: #fb7185;
+    --fs-danger-text: #fda4af;
+    --fs-danger-soft: rgba(244, 63, 94, 0.16);
+    --fs-danger-banner: rgba(244, 63, 94, 0.1);
+    --fs-danger-border: rgba(251, 113, 133, 0.3);
+    --fs-warn: #fbbf24;
+    --fs-warn-text: #fcd34d;
+    --fs-warn-soft: rgba(245, 158, 11, 0.16);
+    --fs-warn-banner: rgba(245, 158, 11, 0.1);
+    --fs-warn-border: rgba(251, 191, 36, 0.3);
+    --fs-ok: #34d399;
+    --fs-ok-text: #6ee7b7;
+    --fs-ok-soft: rgba(16, 185, 129, 0.16);
+    --fs-ok-banner: rgba(16, 185, 129, 0.1);
+    --fs-ok-border: rgba(52, 211, 153, 0.3);
+    --fs-cta-bg: #151b23;
+    --fs-cta-fg: #e6edf3;
+    --fs-cta-muted: #9aa7b8;
+    --fs-shadow-sheet:
+      0 1px 0 rgba(255, 255, 255, 0.04) inset,
+      0 16px 38px -14px rgba(0, 0, 0, 0.65);
+    --fs-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
   }
 
   * {
@@ -56,22 +174,22 @@
   }
 
   html {
-    color-scheme: light;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #f6f7f9;
-    color: #0f172a;
+    background-color: var(--fs-canvas);
+    color: var(--fs-ink);
     font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   ::selection {
-    background-color: #dbeafe;
-    color: #1e3a8a;
+    background-color: var(--fs-cobalt-soft);
+    color: var(--fs-ink);
   }
 }
 
@@ -86,16 +204,32 @@
   }
 
   .ledger-card {
-    background-color: #ffffff;
-    border: 1px solid #e2e6ec;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    background-color: var(--fs-sheet);
+    border: 1px solid var(--fs-border);
+    box-shadow: var(--fs-shadow-card);
   }
 
   .ledger-sheet {
-    background-color: #ffffff;
-    border: 1px solid #d9dfe8;
-    box-shadow:
-      0 1px 2px rgba(15, 23, 42, 0.04),
-      0 14px 36px -14px rgba(15, 23, 42, 0.1);
+    background-color: var(--fs-sheet);
+    border: 1px solid var(--fs-border-strong);
+    box-shadow: var(--fs-shadow-sheet);
+  }
+
+  .fs-btn-primary {
+    background-color: var(--fs-brand-bg);
+    color: var(--fs-brand-fg);
+    border: 0;
+  }
+  .fs-btn-primary:hover {
+    background-color: var(--fs-brand-bg-hover);
+  }
+
+  .fs-btn-outline {
+    background-color: var(--fs-sheet);
+    color: var(--fs-ink);
+    border: 1px solid var(--fs-border-strong);
+  }
+  .fs-btn-outline:hover {
+    background-color: var(--fs-subtle);
   }
 }

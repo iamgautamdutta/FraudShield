@@ -6,25 +6,26 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { TransactionDetailModal } from "@/components/TransactionDetailModal";
 import { useFraud } from "@/lib/fraud-context";
 import { cn } from "@/lib/utils";
-import { TransactionDetailModal } from "@/components/TransactionDetailModal";
 
 export function FraudBrand({ to = "/", subtitle }: { to?: string; subtitle?: string }) {
   return (
     <Link to={to} className="flex items-center gap-2.5" aria-label="FraudShield home">
-      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0f172a] text-white">
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--fs-brand-bg)] text-[var(--fs-brand-fg)]">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9">
           <path d="M12 3l7 3v5.5c0 4.4-3 8.2-7 9.5-4-1.3-7-5.1-7-9.5V6l7-3z" strokeLinejoin="round" />
-          <path d="M9.2 12.2l1.9 1.9 3.8-4" stroke="#60a5fa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9.2 12.2l1.9 1.9 3.8-4" stroke="#3b82f6" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className="text-[15px] font-semibold tracking-tight text-[#0f172a]">
+        <span className="text-[15px] font-semibold tracking-tight text-[var(--fs-ink)]">
           FraudShield
         </span>
         {subtitle ? (
-          <span className="mt-1 text-[10px] font-medium text-[#64748b]">{subtitle}</span>
+          <span className="mt-1 text-[10px] font-medium text-[var(--fs-muted)]">{subtitle}</span>
         ) : null}
       </span>
     </Link>
@@ -41,12 +42,14 @@ const NAV = [
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const { items, settings, selectedTx, closeTransaction } = useFraud();
-  const alertCount = items.filter((tx) => tx.riskScore >= settings.riskThreshold && tx.status !== "legitimate").length;
+  const alertCount = items.filter(
+    (tx) => tx.riskScore >= settings.riskThreshold && tx.status !== "legitimate",
+  ).length;
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] text-[#0f172a] lg:flex">
+    <div className="min-h-screen bg-[var(--fs-canvas)] text-[var(--fs-ink)] lg:flex">
       {/* Desktop Left Rail */}
-      <aside className="sticky top-0 hidden h-screen w-[236px] shrink-0 flex-col border-r border-[#e2e6ec] bg-[#eef0f4] px-3.5 py-5 lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-[236px] shrink-0 flex-col border-r border-[var(--fs-border)] bg-[var(--fs-rail)] px-3.5 py-5 lg:flex">
         <div className="px-2">
           <FraudBrand to="/" subtitle="Risk review console" />
         </div>
@@ -61,18 +64,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex items-center justify-between rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors",
                   active
-                    ? "bg-white text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-[#dde2e9]"
-                    : "text-[#475569] hover:bg-[#e5e8ee] hover:text-[#0f172a]",
+                    ? "bg-[var(--fs-sheet)] text-[var(--fs-ink)] shadow-sm ring-1 ring-[var(--fs-border)]"
+                    : "text-[var(--fs-body)] hover:bg-[var(--fs-rail-hover)] hover:text-[var(--fs-ink)]",
                 )}
               >
                 <span className="flex items-center gap-2.5">
                   <item.icon
-                    className={cn("h-4 w-4 shrink-0", active ? "text-[#1d4ed8]" : "text-[#64748b]")}
+                    className={cn(
+                      "h-4 w-4 shrink-0",
+                      active ? "text-[var(--fs-cobalt)]" : "text-[var(--fs-muted)]",
+                    )}
                   />
                   {item.label}
                 </span>
                 {item.to === "/transactions" && alertCount > 0 ? (
-                  <span className="rounded bg-[#ffe4e6] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#be123c] tabular-nums">
+                  <span className="rounded bg-[var(--fs-danger-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--fs-danger-text)] tabular-nums">
                     {alertCount}
                   </span>
                 ) : null}
@@ -81,25 +87,33 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="border-t border-[#d8dde6] pt-4 text-[11px] leading-relaxed text-[#64748b]">
-          <p className="font-medium text-[#0f172a]">Simulated dataset</p>
-          <p className="mt-0.5">
-            Alert threshold is set to{" "}
-            <span className="font-mono font-semibold text-[#0f172a]">{settings.riskThreshold}+</span>.
-            All actions run locally.
-          </p>
+        <div className="space-y-3 border-t border-[var(--fs-border)] pt-4">
+          <ThemeToggle showLabel className="w-full justify-start" />
+          <div className="text-[11px] leading-relaxed text-[var(--fs-muted)]">
+            <p className="font-medium text-[var(--fs-ink)]">Simulated dataset</p>
+            <p className="mt-0.5">
+              Alert threshold:{" "}
+              <span className="font-mono font-semibold text-[var(--fs-ink)]">
+                {settings.riskThreshold}+
+              </span>
+              . All actions stay local.
+            </p>
+          </div>
         </div>
       </aside>
 
       {/* Content */}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         {/* Mobile Header */}
-        <header className="sticky top-0 z-30 border-b border-[#e2e6ec] bg-[#f6f7f9]/95 px-4 py-3 backdrop-blur lg:hidden">
-          <div className="flex items-center justify-between">
+        <header className="sticky top-0 z-30 border-b border-[var(--fs-border)] bg-[var(--fs-canvas)]/95 px-4 py-3 backdrop-blur lg:hidden">
+          <div className="flex items-center justify-between gap-2">
             <FraudBrand to="/" />
-            <span className="font-mono text-[11px] text-[#64748b]">
-              Threshold {settings.riskThreshold}+
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="hidden font-mono text-[11px] text-[var(--fs-muted)] sm:inline">
+                Threshold {settings.riskThreshold}+
+              </span>
+              <ThemeToggle className="h-8 w-8" />
+            </div>
           </div>
           <nav className="mt-3 flex gap-1 overflow-x-auto pb-0.5" aria-label="Dashboard">
             {NAV.map((item) => {
@@ -111,8 +125,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium",
                     active
-                      ? "bg-white text-[#0f172a] ring-1 ring-[#dde2e9]"
-                      : "text-[#475569] hover:text-[#0f172a]",
+                      ? "bg-[var(--fs-sheet)] text-[var(--fs-ink)] ring-1 ring-[var(--fs-border)]"
+                      : "text-[var(--fs-body)] hover:text-[var(--fs-ink)]",
                   )}
                 >
                   <item.icon className="h-3.5 w-3.5" />

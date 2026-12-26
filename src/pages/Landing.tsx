@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 
 import { FraudBrand } from "@/components/AppLayout";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useFraud } from "@/lib/fraud-context";
 import { stats, transactions } from "@/lib/mockData";
@@ -63,8 +64,7 @@ export default function Landing() {
   const { openTransaction } = useFraud();
   const [activeCaseId, setActiveCaseId] = useState<(typeof HERO_CASES)[number]>("TXN-007");
 
-  const activeCase =
-    transactions.find((t) => t.id === activeCaseId) ?? transactions[0];
+  const activeCase = transactions.find((t) => t.id === activeCaseId) ?? transactions[0];
 
   function inspectCase(id: string) {
     navigate("/transactions");
@@ -73,10 +73,10 @@ export default function Landing() {
 
   const badgeClass =
     activeCase.status === "fraudulent"
-      ? "bg-[#ffe4e6] text-[#9f1239]"
+      ? "bg-[var(--fs-danger-soft)] text-[var(--fs-danger-text)]"
       : activeCase.status === "pending"
-        ? "bg-[#fef3c7] text-[#92400e]"
-        : "bg-[#d1fae5] text-[#065f46]";
+        ? "bg-[var(--fs-warn-soft)] text-[var(--fs-warn-text)]"
+        : "bg-[var(--fs-ok-soft)] text-[var(--fs-ok-text)]";
 
   const badgeLabel =
     activeCase.status === "fraudulent"
@@ -87,44 +87,45 @@ export default function Landing() {
 
   const scoreTone =
     activeCase.riskScore >= 80
-      ? { text: "text-[#be123c]", bar: "bg-[#be123c]" }
+      ? { text: "text-[var(--fs-danger)]", bar: "bg-[var(--fs-danger)]" }
       : activeCase.riskScore >= 60
-        ? { text: "text-[#b45309]", bar: "bg-[#d97706]" }
-        : { text: "text-[#047857]", bar: "bg-[#059669]" };
+        ? { text: "text-[var(--fs-warn)]", bar: "bg-[var(--fs-warn)]" }
+        : { text: "text-[var(--fs-ok)]", bar: "bg-[var(--fs-ok)]" };
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] text-[#0f172a]">
+    <div className="min-h-screen bg-[var(--fs-canvas)] text-[var(--fs-ink)]">
       {/* Sticky Minimal Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#e2e6ec] bg-[#f6f7f9]/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-[var(--fs-border)] bg-[var(--fs-canvas)]/92 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <FraudBrand to="/" />
 
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-7 text-[13px] font-medium text-[#475569] md:flex"
+            className="hidden items-center gap-7 text-[13px] font-medium text-[var(--fs-body)] md:flex"
           >
-            <a href="#methodology" className="transition-colors hover:text-[#0f172a]">
+            <a href="#methodology" className="transition-colors hover:text-[var(--fs-ink)]">
               Methodology
             </a>
-            <a href="#workspace" className="transition-colors hover:text-[#0f172a]">
+            <a href="#workspace" className="transition-colors hover:text-[var(--fs-ink)]">
               Workspace
             </a>
-            <Link to="/analyst" className="transition-colors hover:text-[#0f172a]">
+            <Link to="/analyst" className="transition-colors hover:text-[var(--fs-ink)]">
               Glossary
             </Link>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <Link
               to="/transactions"
-              className="hidden text-[13px] font-medium text-[#475569] transition-colors hover:text-[#0f172a] sm:inline"
+              className="hidden px-2 text-[13px] font-medium text-[var(--fs-body)] transition-colors hover:text-[var(--fs-ink)] sm:inline"
             >
               Transactions
             </Link>
             <Button
               asChild
               size="sm"
-              className="h-9 rounded-md border-0 bg-[#0f172a] px-4 text-[13px] font-medium text-white hover:bg-[#1e293b]"
+              className="fs-btn-primary h-9 rounded-md px-4 text-[13px] font-medium"
             >
               <Link to="/dashboard">Open dashboard</Link>
             </Button>
@@ -136,16 +137,16 @@ export default function Landing() {
         {/* Hero */}
         <section className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:py-24">
           <div className="lg:col-span-6">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#1d4ed8]">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--fs-cobalt)]">
               Credit card fraud review
             </p>
 
-            <h1 className="font-display mt-5 text-[2.85rem] leading-[1.04] text-[#0f172a] sm:text-[3.65rem] lg:text-[4.1rem]">
-              Spot suspicious card charges <em className="italic text-[#1d4ed8]">before</em> they
-              settle.
+            <h1 className="font-display mt-5 text-[2.85rem] leading-[1.04] text-[var(--fs-ink)] sm:text-[3.65rem] lg:text-[4.1rem]">
+              Spot suspicious card charges <em className="italic text-[var(--fs-cobalt)]">before</em>{" "}
+              they settle.
             </h1>
 
-            <p className="mt-6 max-w-lg text-[15.5px] leading-[1.68] text-[#475569]">
+            <p className="mt-6 max-w-lg text-[15.5px] leading-[1.68] text-[var(--fs-body)]">
               FraudShield is a calm, transparent risk monitoring console built to replace noisy
               alarm dashboards. Every flagged transaction explains its score in plain English so
               analysts can decide faster with fewer false alarms.
@@ -155,7 +156,7 @@ export default function Landing() {
               <Button
                 asChild
                 size="lg"
-                className="h-11 gap-2 rounded-md border-0 bg-[#0f172a] px-6 text-[14px] font-medium text-white hover:bg-[#1e293b]"
+                className="fs-btn-primary h-11 gap-2 rounded-md px-6 text-[14px] font-medium"
               >
                 <Link to="/dashboard">
                   Open risk dashboard
@@ -167,30 +168,29 @@ export default function Landing() {
                 variant="outline"
                 size="lg"
                 onClick={() => inspectCase(activeCase.id)}
-                className="h-11 rounded-md border-[#cbd5e1] bg-white px-5 text-[14px] font-medium text-[#0f172a] hover:bg-[#eef2f6]"
+                className="fs-btn-outline h-11 rounded-md px-5 text-[14px] font-medium"
               >
                 Inspect {activeCase.id}
               </Button>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-[#64748b]">
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-[var(--fs-muted)]">
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[#1d4ed8]" /> Explained risk factors
+                <Check className="h-3.5 w-3.5 text-[var(--fs-cobalt)]" /> Explained risk factors
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[#1d4ed8]" /> Live transaction simulator
+                <Check className="h-3.5 w-3.5 text-[var(--fs-cobalt)]" /> Live transaction simulator
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[#1d4ed8]" /> Runs fully client-side
+                <Check className="h-3.5 w-3.5 text-[var(--fs-cobalt)]" /> Runs fully client-side
               </span>
             </div>
           </div>
 
           {/* Interactive Case Slip Preview */}
           <div className="lg:col-span-6">
-            {/* Case Tabs */}
             <div className="mb-2.5 flex items-center justify-between gap-2">
-              <div className="inline-flex rounded-md border border-[#dde2e9] bg-[#eef0f4] p-0.5 font-mono text-[11px]">
+              <div className="inline-flex rounded-md border border-[var(--fs-border)] bg-[var(--fs-rail)] p-0.5 font-mono text-[11px]">
                 {HERO_CASES.map((id) => {
                   const active = activeCaseId === id;
                   return (
@@ -201,8 +201,8 @@ export default function Landing() {
                       className={cn(
                         "whitespace-nowrap rounded px-3 py-1 transition-colors",
                         active
-                          ? "bg-white font-semibold text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
-                          : "text-[#64748b] hover:text-[#0f172a]",
+                          ? "bg-[var(--fs-sheet)] font-semibold text-[var(--fs-ink)] shadow-sm"
+                          : "text-[var(--fs-muted)] hover:text-[var(--fs-ink)]",
                       )}
                     >
                       {id}
@@ -210,14 +210,14 @@ export default function Landing() {
                   );
                 })}
               </div>
-              <span className="hidden whitespace-nowrap font-mono text-[10.5px] text-[#64748b] sm:inline">
+              <span className="hidden whitespace-nowrap font-mono text-[10.5px] text-[var(--fs-muted)] sm:inline">
                 Interactive preview
               </span>
             </div>
 
             <div className="ledger-sheet overflow-hidden rounded-lg">
-              <div className="flex items-center justify-between border-b border-[#e5e9ef] bg-[#f8fafc] px-5 py-3">
-                <span className="font-mono text-[11px] text-[#64748b]">
+              <div className="flex items-center justify-between border-b border-[var(--fs-border)] bg-[var(--fs-subtle)] px-5 py-3">
+                <span className="font-mono text-[11px] text-[var(--fs-muted)]">
                   Case {activeCase.id} · Card •••• {activeCase.cardLast4}
                 </span>
                 <span className={cn("rounded px-2 py-0.5 text-[10.5px] font-semibold", badgeClass)}>
@@ -226,17 +226,17 @@ export default function Landing() {
               </div>
 
               <div className="p-5 sm:p-6">
-                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#eef1f5] pb-5">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--fs-divider)] pb-5">
                   <div>
-                    <p className="text-[12px] font-medium text-[#64748b]">
+                    <p className="text-[12px] font-medium text-[var(--fs-muted)]">
                       {activeCase.merchant} · {activeCase.location}
                     </p>
-                    <p className="mt-1 font-mono text-[32px] font-semibold leading-none tracking-tight text-[#0f172a] tabular-nums">
+                    <p className="mt-1 font-mono text-[32px] font-semibold leading-none tracking-tight text-[var(--fs-ink)] tabular-nums">
                       ${activeCase.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748b]">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fs-muted)]">
                       Risk score
                     </p>
                     <p
@@ -246,12 +246,12 @@ export default function Landing() {
                       )}
                     >
                       {activeCase.riskScore}
-                      <span className="text-[13px] font-normal text-[#94a3b8]">/100</span>
+                      <span className="text-[13px] font-normal text-[var(--fs-faint)]">/100</span>
                     </p>
                   </div>
                 </div>
 
-                <p className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+                <p className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-[var(--fs-muted)]">
                   Signal breakdown
                 </p>
 
@@ -259,7 +259,7 @@ export default function Landing() {
                   {activeCase.riskFactors.map((item) => (
                     <div key={item.label}>
                       <div className="flex items-center justify-between text-[12.5px]">
-                        <span className="font-semibold text-[#0f172a]">{item.label}</span>
+                        <span className="font-semibold text-[var(--fs-ink)]">{item.label}</span>
                         <span
                           className={cn(
                             "font-mono text-[12px] font-semibold tabular-nums",
@@ -269,8 +269,8 @@ export default function Landing() {
                           +{item.impact} pts
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[11.5px] text-[#64748b]">{item.detail}</p>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-[#eef1f5]">
+                      <p className="mt-0.5 text-[11.5px] text-[var(--fs-muted)]">{item.detail}</p>
+                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-[var(--fs-divider)]">
                         <div
                           className={cn("h-full transition-all duration-300", scoreTone.bar)}
                           style={{ width: `${Math.min(100, item.impact * 2.2)}%` }}
@@ -283,21 +283,21 @@ export default function Landing() {
                 <button
                   type="button"
                   onClick={() => inspectCase(activeCase.id)}
-                  className="mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#1d4ed8] hover:underline"
+                  className="mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--fs-cobalt)] hover:underline"
                 >
                   Open full case &amp; record analyst decision
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
-            <p className="mt-2.5 text-right font-mono text-[10.5px] text-[#64748b]">
+            <p className="mt-2.5 text-right font-mono text-[10.5px] text-[var(--fs-muted)]">
               Simulated demo dataset · {stats.totalTransactions.toLocaleString()} transactions modeled
             </p>
           </div>
         </section>
 
         {/* Facts Strip */}
-        <section className="grid grid-cols-2 divide-y divide-[#e2e6ec] border-y border-[#e2e6ec] py-6 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <section className="grid grid-cols-2 divide-y divide-[var(--fs-border)] border-y border-[var(--fs-border)] py-6 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           {[
             { value: stats.totalTransactions.toLocaleString(), label: "Simulated transactions" },
             { value: `${stats.modelPrecision}%`, label: "Model precision" },
@@ -308,10 +308,10 @@ export default function Landing() {
             },
           ].map((stat, idx) => (
             <div key={stat.label} className={idx === 0 ? "py-2 sm:pr-6" : "py-2 sm:px-6"}>
-              <p className="font-mono text-xl font-semibold tracking-tight text-[#0f172a] tabular-nums">
+              <p className="font-mono text-xl font-semibold tracking-tight text-[var(--fs-ink)] tabular-nums">
                 {stat.value}
               </p>
-              <p className="mt-0.5 text-[12px] text-[#64748b]">{stat.label}</p>
+              <p className="mt-0.5 text-[12px] text-[var(--fs-muted)]">{stat.label}</p>
             </div>
           ))}
         </section>
@@ -319,27 +319,27 @@ export default function Landing() {
         {/* Methodology Explained */}
         <section id="methodology" className="scroll-mt-20 py-16 sm:py-24">
           <div className="max-w-xl">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#64748b]">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--fs-muted)]">
               Methodology
             </p>
-            <h2 className="font-display mt-3 text-[2.2rem] leading-[1.08] text-[#0f172a] sm:text-[2.7rem]">
+            <h2 className="font-display mt-3 text-[2.2rem] leading-[1.08] text-[var(--fs-ink)] sm:text-[2.7rem]">
               Every metric explained in plain language.
             </h2>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-[#475569]">
+            <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--fs-body)]">
               Good fraud tooling does not hide behind black-box percentages. Here is what the
               numbers inside FraudShield actually mean.
             </p>
           </div>
 
-          <div className="mt-10 grid divide-y divide-[#e2e6ec] border-t border-[#e2e6ec] md:grid-cols-2 md:gap-x-12">
+          <div className="mt-10 grid divide-y divide-[var(--fs-border)] border-t border-[var(--fs-border)] md:grid-cols-2 md:gap-x-12">
             {METRIC_GUIDES.map((item) => (
               <div key={item.code} className="flex gap-5 py-7">
-                <span className="font-mono text-[12px] font-medium text-[#1d4ed8]">
+                <span className="font-mono text-[12px] font-medium text-[var(--fs-cobalt)]">
                   {item.code}
                 </span>
                 <div>
-                  <h3 className="text-[15.5px] font-semibold text-[#0f172a]">{item.term}</h3>
-                  <p className="mt-2 text-[13.5px] leading-[1.65] text-[#475569]">
+                  <h3 className="text-[15.5px] font-semibold text-[var(--fs-ink)]">{item.term}</h3>
+                  <p className="mt-2 text-[13.5px] leading-[1.65] text-[var(--fs-body)]">
                     {item.meaning}
                   </p>
                 </div>
@@ -349,16 +349,19 @@ export default function Landing() {
         </section>
 
         {/* Clean Multi-Page Workspace Preview */}
-        <section id="workspace" className="scroll-mt-20 border-t border-[#e2e6ec] py-16 sm:py-24">
+        <section
+          id="workspace"
+          className="scroll-mt-20 border-t border-[var(--fs-border)] py-16 sm:py-24"
+        >
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#64748b]">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--fs-muted)]">
                 Inside the console
               </p>
-              <h2 className="font-display mt-3 text-[2.2rem] leading-[1.08] text-[#0f172a]">
+              <h2 className="font-display mt-3 text-[2.2rem] leading-[1.08] text-[var(--fs-ink)]">
                 Split into focused views — no clutter.
               </h2>
-              <p className="mt-3 text-[14px] leading-relaxed text-[#475569]">
+              <p className="mt-3 text-[14px] leading-relaxed text-[var(--fs-body)]">
                 Instead of crowding charts, tables, alarms, and chat onto one screen, every
                 workflow has its own quiet workspace.
               </p>
@@ -368,18 +371,20 @@ export default function Landing() {
                 <Link
                   key={item.step}
                   to={item.to}
-                  className="ledger-card group flex flex-col justify-between rounded-lg p-5 transition-colors hover:border-[#94a3b8]"
+                  className="ledger-card group flex flex-col justify-between rounded-lg p-5 transition-colors hover:border-[var(--fs-border-strong)]"
                 >
                   <div>
-                    <p className="font-mono text-[11px] font-medium text-[#1d4ed8]">{item.step}</p>
-                    <h3 className="mt-3 text-[15px] font-semibold text-[#0f172a]">
+                    <p className="font-mono text-[11px] font-medium text-[var(--fs-cobalt)]">
+                      {item.step}
+                    </p>
+                    <h3 className="mt-3 text-[15px] font-semibold text-[var(--fs-ink)]">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569]">
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--fs-body)]">
                       {item.desc}
                     </p>
                   </div>
-                  <span className="mt-5 inline-flex items-center gap-1 text-[12px] font-medium text-[#0f172a] group-hover:text-[#1d4ed8]">
+                  <span className="mt-5 inline-flex items-center gap-1 text-[12px] font-medium text-[var(--fs-ink)] group-hover:text-[var(--fs-cobalt)]">
                     Open{" "}
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
@@ -391,15 +396,15 @@ export default function Landing() {
 
         {/* Closing CTA */}
         <section className="pb-20 pt-2">
-          <div className="flex flex-col items-start justify-between gap-8 rounded-xl bg-[#0f172a] p-8 text-white sm:p-12 md:flex-row md:items-center">
+          <div className="flex flex-col items-start justify-between gap-8 rounded-xl border border-[var(--fs-border)] bg-[var(--fs-cta-bg)] p-8 text-[var(--fs-cta-fg)] sm:p-12 md:flex-row md:items-center">
             <div className="max-w-xl">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#93c5fd]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#60a5fa]">
                 Interactive demo
               </p>
               <h2 className="font-display mt-3 text-[2.15rem] leading-[1.08] sm:text-[2.6rem]">
                 Explore the risk console right in your browser.
               </h2>
-              <p className="mt-3 text-[14px] leading-relaxed text-[#cbd5e1]">
+              <p className="mt-3 text-[14px] leading-relaxed text-[var(--fs-cta-muted)]">
                 Filter flagged transactions, test custom charges with the risk simulator, record
                 analyst decisions, and tune alert thresholds visually.
               </p>
@@ -429,27 +434,27 @@ export default function Landing() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#e2e6ec] bg-[#eef0f4]">
+      <footer className="border-t border-[var(--fs-border)] bg-[var(--fs-rail)]">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 px-5 py-8 sm:flex-row sm:items-center sm:px-8">
           <FraudBrand to="/" />
-          <div className="flex flex-wrap items-center gap-6 text-[13px] text-[#475569]">
-            <Link to="/dashboard" className="hover:text-[#0f172a]">
+          <div className="flex flex-wrap items-center gap-6 text-[13px] text-[var(--fs-body)]">
+            <Link to="/dashboard" className="hover:text-[var(--fs-ink)]">
               Overview
             </Link>
-            <Link to="/transactions" className="hover:text-[#0f172a]">
+            <Link to="/transactions" className="hover:text-[var(--fs-ink)]">
               Transactions
             </Link>
-            <Link to="/analyst" className="hover:text-[#0f172a]">
+            <Link to="/analyst" className="hover:text-[var(--fs-ink)]">
               Analyst
             </Link>
-            <Link to="/settings" className="hover:text-[#0f172a]">
+            <Link to="/settings" className="hover:text-[var(--fs-ink)]">
               Alert rules
             </Link>
             <a
               href="https://iamgautamdutta.github.io/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 hover:text-[#0f172a]"
+              className="inline-flex items-center gap-0.5 hover:text-[var(--fs-ink)]"
             >
               Portfolio <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
@@ -457,12 +462,12 @@ export default function Landing() {
               href="https://github.com/iamgautamdutta/FraudShield"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 hover:text-[#0f172a]"
+              className="inline-flex items-center gap-0.5 hover:text-[var(--fs-ink)]"
             >
               GitHub <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
-          <p className="text-[12px] text-[#64748b]">Built by Gautam Dutta</p>
+          <p className="text-[12px] text-[var(--fs-muted)]">Built by Gautam Dutta</p>
         </div>
       </footer>
     </div>

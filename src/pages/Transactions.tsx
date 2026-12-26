@@ -18,9 +18,18 @@ const STATUS_TABS: { value: "all" | TransactionStatus; label: string }[] = [
 ];
 
 const STATUS_BADGE = {
-  fraudulent: { label: "Fraud", className: "bg-[#ffe4e6] text-[#9f1239]" },
-  pending: { label: "Review", className: "bg-[#fef3c7] text-[#92400e]" },
-  legitimate: { label: "Approved", className: "bg-[#d1fae5] text-[#065f46]" },
+  fraudulent: {
+    label: "Fraud",
+    className: "bg-[var(--fs-danger-soft)] text-[var(--fs-danger-text)]",
+  },
+  pending: {
+    label: "Review",
+    className: "bg-[var(--fs-warn-soft)] text-[var(--fs-warn-text)]",
+  },
+  legitimate: {
+    label: "Approved",
+    className: "bg-[var(--fs-ok-soft)] text-[var(--fs-ok-text)]",
+  },
 } as const;
 
 export default function Transactions() {
@@ -73,15 +82,15 @@ export default function Transactions() {
   return (
     <div className="space-y-7">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e2e6ec] pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--fs-border)] pb-6">
         <div>
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#64748b]">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--fs-muted)]">
             Ledger
           </p>
-          <h1 className="font-display mt-1.5 text-[2.25rem] leading-none text-[#0f172a] sm:text-[2.6rem]">
+          <h1 className="font-display mt-1.5 text-[2.25rem] leading-none text-[var(--fs-ink)] sm:text-[2.6rem]">
             Transactions
           </h1>
-          <p className="mt-2 text-[14px] text-[#475569]">
+          <p className="mt-2 text-[14px] text-[var(--fs-body)]">
             Inspect flagged charges, simulate a custom transaction, or export the filtered queue.
           </p>
         </div>
@@ -91,7 +100,7 @@ export default function Transactions() {
             variant="outline"
             size="sm"
             onClick={exportCsv}
-            className="h-9 gap-1.5 rounded-md border-[#cbd5e1] bg-white px-3.5 text-[12.5px] font-medium text-[#0f172a] hover:bg-[#eef2f6]"
+            className="fs-btn-outline h-9 gap-1.5 rounded-md px-3.5 text-[12.5px] font-medium"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -104,7 +113,7 @@ export default function Transactions() {
               resetTransactions();
               toast.success("Sample decisions reset.");
             }}
-            className="h-9 gap-1.5 rounded-md border-[#cbd5e1] bg-white px-3.5 text-[12.5px] font-medium text-[#0f172a] hover:bg-[#eef2f6]"
+            className="fs-btn-outline h-9 gap-1.5 rounded-md px-3.5 text-[12.5px] font-medium"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -115,7 +124,7 @@ export default function Transactions() {
 
       {/* Filter Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex w-fit rounded-md border border-[#dde2e9] bg-[#eef0f4] p-0.5 text-[12px] font-medium">
+        <div className="inline-flex w-fit rounded-md border border-[var(--fs-border)] bg-[var(--fs-rail)] p-0.5 text-[12px] font-medium">
           {STATUS_TABS.map((tab) => (
             <button
               key={tab.value}
@@ -124,8 +133,8 @@ export default function Transactions() {
               className={cn(
                 "rounded px-3 py-1.5 transition-colors",
                 filter === tab.value
-                  ? "bg-white text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
-                  : "text-[#475569] hover:text-[#0f172a]",
+                  ? "bg-[var(--fs-sheet)] text-[var(--fs-ink)] shadow-sm"
+                  : "text-[var(--fs-body)] hover:text-[var(--fs-ink)]",
               )}
             >
               {tab.label}
@@ -135,13 +144,13 @@ export default function Transactions() {
 
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fs-faint)]" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search merchant, ID, card…"
               aria-label="Search transactions"
-              className="h-9 rounded-md border-[#cbd5e1] bg-white pl-8 text-[13px] text-[#0f172a] placeholder:text-[#94a3b8]"
+              className="h-9 rounded-md border-[var(--fs-border-strong)] bg-[var(--fs-sheet)] pl-8 text-[13px] text-[var(--fs-ink)] placeholder:text-[var(--fs-faint)]"
             />
           </div>
           <Button
@@ -149,7 +158,7 @@ export default function Transactions() {
             variant="outline"
             size="sm"
             onClick={() => setSortBy((prev) => (prev === "risk" ? "amount" : "risk"))}
-            className="h-9 shrink-0 rounded-md border-[#cbd5e1] bg-white px-3 text-[12px] font-medium text-[#0f172a]"
+            className="fs-btn-outline h-9 shrink-0 rounded-md px-3 text-[12px] font-medium"
           >
             Sort: {sortBy === "risk" ? "Risk" : "Amount"}
           </Button>
@@ -158,10 +167,10 @@ export default function Transactions() {
 
       {/* Table */}
       <div className="ledger-card overflow-hidden rounded-lg">
-        <div className="overflow-x-auto">
+        <div className="max-h-[560px] overflow-auto">
           <table className="w-full min-w-[680px] text-left text-[13px]">
-            <thead>
-              <tr className="border-b border-[#e2e6ec] bg-[#f8fafc] font-mono text-[10.5px] uppercase tracking-wider text-[#64748b]">
+            <thead className="sticky top-0 z-10 border-b border-[var(--fs-border)] bg-[var(--fs-subtle)] font-mono text-[10.5px] uppercase tracking-wider text-[var(--fs-muted)]">
+              <tr>
                 <th className="px-4 py-3 font-medium">ID</th>
                 <th className="px-4 py-3 font-medium">Merchant</th>
                 <th className="px-4 py-3 font-medium">Location</th>
@@ -170,10 +179,10 @@ export default function Transactions() {
                 <th className="px-4 py-3 font-medium">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eef1f5]">
+            <tbody className="divide-y divide-[var(--fs-divider)]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-[13px] text-[#64748b]">
+                  <td colSpan={6} className="px-4 py-10 text-center text-[13px] text-[var(--fs-muted)]">
                     No transactions match your current filter.
                   </td>
                 </tr>
@@ -182,49 +191,41 @@ export default function Transactions() {
                   const status = STATUS_BADGE[tx.status];
                   const barColor =
                     tx.riskScore >= 70
-                      ? "bg-[#be123c]"
+                      ? "bg-[var(--fs-danger)]"
                       : tx.riskScore >= 40
-                        ? "bg-[#d97706]"
-                        : "bg-[#059669]";
+                        ? "bg-[var(--fs-warn)]"
+                        : "bg-[var(--fs-ok)]";
                   return (
                     <tr
                       key={tx.id}
                       onClick={() => openTransaction(tx)}
-                      className="cursor-pointer transition-colors hover:bg-[#f8fafc]"
+                      className="cursor-pointer transition-colors hover:bg-[var(--fs-subtle)]"
                     >
-                      <td className="px-4 py-3.5 font-mono text-[12px] text-[#64748b]">
+                      <td className="px-4 py-3.5 font-mono text-[12px] text-[var(--fs-muted)]">
                         {tx.id}
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="font-semibold text-[#0f172a]">{tx.merchant}</p>
-                        <p className="text-[11.5px] text-[#64748b]">
+                        <p className="font-semibold text-[var(--fs-ink)]">{tx.merchant}</p>
+                        <p className="text-[11.5px] text-[var(--fs-muted)]">
                           {tx.category} · •••• {tx.cardLast4}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5 text-[12.5px] text-[#475569]">{tx.location}</td>
-                      <td className="px-4 py-3.5 text-right font-mono font-semibold text-[#0f172a] tabular-nums">
+                      <td className="px-4 py-3.5 text-[12.5px] text-[var(--fs-body)]">{tx.location}</td>
+                      <td className="px-4 py-3.5 text-right font-mono font-semibold text-[var(--fs-ink)] tabular-nums">
                         ${tx.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-1.5 w-16 overflow-hidden rounded-sm bg-[#e2e8f0]">
-                            <div
-                              className={cn("h-full", barColor)}
-                              style={{ width: `${tx.riskScore}%` }}
-                            />
+                          <div className="h-1.5 w-16 overflow-hidden rounded-sm bg-[var(--fs-border)]">
+                            <div className={cn("h-full", barColor)} style={{ width: `${tx.riskScore}%` }} />
                           </div>
-                          <span className="font-mono text-[12px] font-medium text-[#334155] tabular-nums">
+                          <span className="font-mono text-[12px] font-medium text-[var(--fs-ink-soft)] tabular-nums">
                             {tx.riskScore}
                           </span>
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <span
-                          className={cn(
-                            "rounded px-2 py-0.5 text-[11px] font-semibold",
-                            status.className,
-                          )}
-                        >
+                        <span className={cn("rounded px-2 py-0.5 text-[11px] font-semibold", status.className)}>
                           {status.label}
                         </span>
                       </td>

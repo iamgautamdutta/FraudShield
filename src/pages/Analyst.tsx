@@ -81,15 +81,15 @@ export default function Analyst() {
 
   return (
     <div className="space-y-7">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e2e6ec] pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--fs-border)] pb-6">
         <div>
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#64748b]">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--fs-muted)]">
             Insights
           </p>
-          <h1 className="font-display mt-1.5 text-[2.25rem] leading-none text-[#0f172a] sm:text-[2.6rem]">
+          <h1 className="font-display mt-1.5 text-[2.25rem] leading-none text-[var(--fs-ink)] sm:text-[2.6rem]">
             Analyst &amp; guide
           </h1>
-          <p className="mt-2 text-[14px] text-[#475569]">
+          <p className="mt-2 text-[14px] text-[var(--fs-body)]">
             Query the current dataset locally and read plain-English definitions of every risk
             metric.
           </p>
@@ -100,7 +100,7 @@ export default function Analyst() {
             variant="outline"
             size="sm"
             onClick={() => setMessages([])}
-            className="h-9 gap-1.5 rounded-md border-[#cbd5e1] bg-white px-3.5 text-xs text-[#475569] hover:border-[#be123c] hover:text-[#be123c]"
+            className="fs-btn-outline h-9 gap-1.5 rounded-md px-3.5 text-xs hover:border-[var(--fs-danger-border)] hover:text-[var(--fs-danger)]"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Clear chat
@@ -111,9 +111,9 @@ export default function Analyst() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Local Analyst Q&A */}
         <div className="ledger-card flex h-[480px] flex-col overflow-hidden rounded-lg lg:col-span-7">
-          <div className="border-b border-[#e2e6ec] px-5 py-3.5">
-            <h2 className="text-[13.5px] font-semibold text-[#0f172a]">Dataset Q&amp;A</h2>
-            <p className="text-[11.5px] text-[#64748b]">
+          <div className="border-b border-[var(--fs-border)] px-5 py-3.5">
+            <h2 className="text-[13.5px] font-semibold text-[var(--fs-ink)]">Dataset Q&amp;A</h2>
+            <p className="text-[11.5px] text-[var(--fs-muted)]">
               Instant local summaries computed from your live transaction state.
             </p>
           </div>
@@ -121,7 +121,7 @@ export default function Analyst() {
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5 pt-6">
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <p className="font-display text-[22px] text-[#0f172a]">
+                <p className="font-display text-[22px] text-[var(--fs-ink)]">
                   Ask about any card, category, or metric.
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -130,7 +130,7 @@ export default function Analyst() {
                       key={s}
                       type="button"
                       onClick={() => ask(s)}
-                      className="rounded-md border border-[#d8dde6] bg-[#f8fafc] px-3 py-1.5 text-[12px] font-medium text-[#334155] transition-colors hover:border-[#1d4ed8] hover:text-[#0f172a]"
+                      className="rounded-md border border-[var(--fs-border-strong)] bg-[var(--fs-subtle)] px-3 py-1.5 text-[12px] font-medium text-[var(--fs-ink-soft)] transition-colors hover:border-[var(--fs-cobalt)] hover:text-[var(--fs-ink)]"
                     >
                       {s}
                     </button>
@@ -143,14 +143,14 @@ export default function Analyst() {
                   key={idx}
                   className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
                 >
-                  <span className="mb-1 font-mono text-[10px] uppercase tracking-wider text-[#94a3b8]">
+                  <span className="mb-1 font-mono text-[10px] uppercase tracking-wider text-[var(--fs-muted)]">
                     {msg.role === "user" ? "You" : "FraudShield"}
                   </span>
                   <div
                     className={
                       msg.role === "user"
-                        ? "max-w-[85%] rounded-lg bg-[#0f172a] px-4 py-2.5 text-[13px] leading-relaxed text-white"
-                        : "max-w-[88%] whitespace-pre-line rounded-lg border border-[#e2e6ec] bg-[#f8fafc] px-4 py-3 text-[13px] leading-relaxed text-[#1e293b]"
+                        ? "max-w-[85%] rounded-lg bg-[var(--fs-brand-bg)] px-4 py-2.5 text-[13px] leading-relaxed text-[var(--fs-brand-fg)]"
+                        : "max-w-[88%] whitespace-pre-line rounded-lg border border-[var(--fs-border)] bg-[var(--fs-subtle)] px-4 py-3 text-[13px] leading-relaxed text-[var(--fs-ink)]"
                     }
                   >
                     {msg.content}
@@ -159,8 +159,8 @@ export default function Analyst() {
               ))
             )}
             {loading ? (
-              <div className="flex items-center gap-2 font-mono text-[11px] text-[#64748b]">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1d4ed8]" /> Computing…
+              <div className="flex items-center gap-2 font-mono text-[11px] text-[var(--fs-muted)]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--fs-cobalt)]" /> Computing…
               </div>
             ) : null}
           </div>
@@ -170,18 +170,18 @@ export default function Analyst() {
               e.preventDefault();
               ask(input);
             }}
-            className="flex gap-2 border-t border-[#e2e6ec] bg-[#f8fafc] p-3"
+            className="flex gap-2 border-t border-[var(--fs-border)] bg-[var(--fs-subtle)] p-3"
           >
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about card 4821, riskiest categories, or precision…"
-              className="h-9 rounded-md border-[#cbd5e1] bg-white text-[13px] text-[#0f172a]"
+              className="h-9 rounded-md border-[var(--fs-border-strong)] bg-[var(--fs-sheet)] text-[13px] text-[var(--fs-ink)] placeholder:text-[var(--fs-faint)]"
             />
             <Button
               type="submit"
               disabled={!input.trim() || loading}
-              className="h-9 rounded-md border-0 bg-[#0f172a] px-3.5 text-white hover:bg-[#1e293b]"
+              className="fs-btn-primary h-9 rounded-md px-3.5"
               aria-label="Send question"
             >
               <Send className="h-4 w-4" />
@@ -191,15 +191,15 @@ export default function Analyst() {
 
         {/* Plain-English Glossary */}
         <div className="ledger-card rounded-lg p-6 lg:col-span-5">
-          <h2 className="text-[14px] font-semibold text-[#0f172a]">Metrics glossary</h2>
-          <p className="mt-1 text-[12px] text-[#64748b]">
+          <h2 className="text-[14px] font-semibold text-[var(--fs-ink)]">Metrics glossary</h2>
+          <p className="mt-1 text-[12px] text-[var(--fs-muted)]">
             Quick definitions for every number shown across the dashboard.
           </p>
-          <dl className="mt-5 divide-y divide-[#eef1f5]">
+          <dl className="mt-5 divide-y divide-[var(--fs-divider)]">
             {GLOSSARY.map((item) => (
               <div key={item.term} className="py-3.5 first:pt-0 last:pb-0">
-                <dt className="text-[13px] font-semibold text-[#0f172a]">{item.term}</dt>
-                <dd className="mt-1 text-[12.5px] leading-relaxed text-[#475569]">{item.def}</dd>
+                <dt className="text-[13px] font-semibold text-[var(--fs-ink)]">{item.term}</dt>
+                <dd className="mt-1 text-[12.5px] leading-relaxed text-[var(--fs-body)]">{item.def}</dd>
               </div>
             ))}
           </dl>

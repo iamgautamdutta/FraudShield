@@ -1,16 +1,18 @@
-# FraudShield — Credit Card Fraud Analytics Dashboard
+# FraudShield — Credit Card Fraud Monitoring & Risk Review
 
 **Live Demo:** https://iamgautamdutta.github.io/FraudShield/
 
-FraudShield is an interactive credit card fraud monitoring dashboard featuring real-time anomaly scoring, hourly and category risk breakdowns, configurable alert thresholds, transaction detail inspection, and a built-in Fraud Analyst panel computed directly from dashboard metrics.
+FraudShield is a calm, transparent credit card fraud monitoring console designed to explain every flagged transaction in plain English — no cluttered alarm walls or black-box percentages.
 
 ## Features
 
-- **KPI Monitoring:** Total transactions, detected fraud, false-positive rate, model precision, estimated loss saved, and active card count.
-- **Risk Analytics Charts:** Hourly legitimate vs. fraudulent volume and merchant category risk breakdowns powered by Recharts.
-- **Transaction Explorer:** Searchable, filterable transaction ledger with risk-score badges and a detail inspection modal.
-- **Alert Settings:** Configurable risk threshold and banner/notification toggles.
-- **Local Fraud Analyst Panel:** Instant breakdowns of peak risk windows, category ratios, precision metrics, and class-imbalance notes running completely client-side.
+- **Editorial Landing Page:** Interactive hero case switcher (`TXN-007`, `TXN-001`, `TXN-005`) showing real weighted risk points and plain-English metric explanations.
+- **Light & Dark Mode:** Crisp Swiss-ledger light mode and restrained charcoal dark mode persisted in `localStorage` with instant chart, tooltip, and modal adaptation.
+- **Overview Dashboard:** 4-metric KPI strip, **Hourly fraud volume** and **Fraud rate by category** charts, **Card risk concentration** links, and a compact priority review queue.
+- **Transactions Ledger:** Filter tabs (`All`, `Flagged`, `Review`, `Approved`), live search, sort toggle (`Risk` / `Amount`), **Export CSV**, sticky headers, and an explained case drawer with live **Approve / Hold for review / Confirm fraud** decisions.
+- **Risk Score Simulator (`Test a charge`):** Test custom merchants, amounts, categories, cross-border flags, and velocity spikes against your active alert threshold and add simulated charges directly to the ledger.
+- **Analyst & Guide:** Instant local dataset Q&A paired with a plain-English metrics glossary (precision, false positive rate, class imbalance, velocity spikes).
+- **Alert Rules:** Interactive risk threshold slider with a live score distribution bar chart highlighting approved vs. flagged transactions.
 
 ## Tech Stack
 
