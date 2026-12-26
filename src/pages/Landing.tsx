@@ -192,7 +192,6 @@ export default function Landing() {
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <div className="inline-flex rounded-md border border-[#dde2e9] bg-[#eef0f4] p-0.5 font-mono text-[11px]">
                 {HERO_CASES.map((id) => {
-                  const tx = transactions.find((t) => t.id === id);
                   const active = activeCaseId === id;
                   return (
                     <button
@@ -200,19 +199,19 @@ export default function Landing() {
                       type="button"
                       onClick={() => setActiveCaseId(id)}
                       className={cn(
-                        "rounded px-2.5 py-1 transition-colors",
+                        "whitespace-nowrap rounded px-3 py-1 transition-colors",
                         active
                           ? "bg-white font-semibold text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
                           : "text-[#64748b] hover:text-[#0f172a]",
                       )}
                     >
-                      {id} · {tx?.category}
+                      {id}
                     </button>
                   );
                 })}
               </div>
-              <span className="hidden font-mono text-[10.5px] text-[#64748b] sm:inline">
-                Interactive slip
+              <span className="hidden whitespace-nowrap font-mono text-[10.5px] text-[#64748b] sm:inline">
+                Interactive preview
               </span>
             </div>
 
