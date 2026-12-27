@@ -5,6 +5,7 @@ import {
   type Transaction,
   type TransactionStatus,
 } from "@/lib/mockData";
+import { applyBulkStatus, LEDGER_STORAGE_KEY, parseStoredLedger } from "@/lib/ledger-utils";
 
 export interface AlertSettings {
   riskThreshold: number;
@@ -19,7 +20,7 @@ const DEFAULT_SETTINGS: AlertSettings = {
 };
 
 const SETTINGS_KEY = "fraudshield-settings-v2";
-const LEDGER_KEY = "fraudshield-ledger-v2";
+const LEDGER_KEY = LEDGER_STORAGE_KEY;
 
 function loadSettings(): AlertSettings {
   try {
@@ -32,10 +33,7 @@ function loadSettings(): AlertSettings {
 
 function loadTransactions(): Transaction[] {
   try {
-    const raw = window.localStorage.getItem(LEDGER_KEY);
-    if (!raw) return initialTransactions;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? (parsed as Transaction[]) : initialTransactions;
+    return parseStoredLedger(window.localStorage.getItem(LEDGER_KEY), initialTransactions);
   } catch {
     return initialTransactions;
   }
@@ -56,6 +54,7 @@ interface FraudContextValue {
   updateSettings: (patch: Partial<AlertSettings>) => void;
   resetSettings: () => void;
   setTransactionStatus: (id: string, status: TransactionStatus) => void;
+  setBulkTransactionStatus: (ids: string[], status: TransactionStatus) => void;
   addTransaction: (tx: Transaction) => void;
   resetTransactions: () => void;
   selectedTx: Transaction | null;
@@ -99,6 +98,14 @@ export function FraudProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setBulkTransactionStatus = useCallback((ids: string[], status: TransactionStatus) => {
+    setItems((prev) => {
+      const next = applyBulkStatus(prev, ids, status);
+      saveTransactions(next);
+      return next;
+    });
+  }, []);
+
   const addTransaction = useCallback((tx: Transaction) => {
     setItems((prev) => {
       const next = [tx, ...prev];
@@ -134,6 +141,7 @@ export function FraudProvider({ children }: { children: ReactNode }) {
         updateSettings,
         resetSettings,
         setTransactionStatus,
+        setBulkTransactionStatus,
         addTransaction,
         resetTransactions,
         selectedTx,

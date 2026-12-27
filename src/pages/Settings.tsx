@@ -20,7 +20,7 @@ import { useFraud } from "@/lib/fraud-context";
 import { useTheme } from "@/lib/theme-context";
 
 export default function Settings() {
-  const { items, settings, updateSettings, resetSettings } = useFraud();
+  const { items, settings, updateSettings, resetSettings, resetTransactions } = useFraud();
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -180,7 +180,7 @@ export default function Settings() {
           />
         </div>
 
-        <div className="p-6">
+        <div className="flex flex-wrap gap-2 p-6">
           <Button
             type="button"
             variant="outline"
@@ -193,6 +193,19 @@ export default function Settings() {
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset to defaults
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              resetTransactions();
+              toast.success("Demo ledger reset to original sample transactions.");
+            }}
+            className="fs-btn-outline h-9 gap-1.5 rounded-md px-4 text-xs font-medium"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset demo ledger
           </Button>
         </div>
       </div>
