@@ -51,6 +51,16 @@ export default function Dashboard() {
     ),
   ).sort((a, b) => b.alerts - a.alerts || b.volume - a.volume);
 
+  const approvedCount = items.filter((tx) => tx.status === "legitimate").length;
+  const reviewCount = items.filter((tx) => tx.status === "pending").length;
+  const totalCount = items.length || 1;
+  const categoryBreakdown = Object.entries(
+    items.reduce<Record<string, number>>((acc, tx) => {
+      acc[tx.category] = (acc[tx.category] ?? 0) + 1;
+      return acc;
+    }, {}),
+  ).sort((a, b) => b[1] - a[1]);
+
   return (
     <div className="space-y-8">
       {/* Page Header */}
@@ -136,6 +146,53 @@ export default function Dashboard() {
         <FraudChart />
         <CategoryChart />
       </div>
+
+      {/* Queue Resolution Progress Strip + Category Filter Chips */}
+      <section className="ledger-card rounded-lg p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[14px] font-semibold text-[var(--fs-ink)]">
+              Queue resolution status
+            </h2>
+            <p className="mt-0.5 text-[12px] text-[var(--fs-muted)]">
+              Synced live with every single or bulk decision in this browser.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 font-mono text-[11px] tabular-nums">
+            <span className="text-[var(--fs-ok-text)]">{approvedCount} approved</span>
+            <span className="text-[var(--fs-warn-text)]">{reviewCount} review</span>
+            <span className="text-[var(--fs-danger-text)]">{liveFraudCount} flagged</span>
+          </div>
+        </div>
+        <div className="mt-3 flex h-2.5 w-full overflow-hidden rounded-sm bg-[var(--fs-border)]">
+          <div
+            className="h-full bg-[var(--fs-ok)] transition-all duration-300"
+            style={{ width: `${(approvedCount / totalCount) * 100}%` }}
+          />
+          <div
+            className="h-full bg-[var(--fs-warn)] transition-all duration-300"
+            style={{ width: `${(reviewCount / totalCount) * 100}%` }}
+          />
+          <div
+            className="h-full bg-[var(--fs-danger)] transition-all duration-300"
+            style={{ width: `${(liveFraudCount / totalCount) * 100}%` }}
+          />
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 font-mono text-[10.5px] uppercase tracking-wider text-[var(--fs-muted)]">
+            Jump by category:
+          </span>
+          {categoryBreakdown.map(([cat, count]) => (
+            <Link
+              key={cat}
+              to={`/transactions?q=${encodeURIComponent(cat)}`}
+              className="rounded border border-[var(--fs-border)] bg-[var(--fs-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--fs-body)] transition-colors hover:border-[var(--fs-cobalt)] hover:text-[var(--fs-ink)]"
+            >
+              {cat} ({count})
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Card Exposure Summary */}
       <section className="ledger-card rounded-lg p-5 sm:p-6">

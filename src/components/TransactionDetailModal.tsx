@@ -1,4 +1,5 @@
-import { CheckCircle2, Clock, ShieldAlert } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CheckCircle2, Clock, Copy, Download, Printer, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -42,11 +43,18 @@ export function TransactionDetailModal({
   open,
   onOpenChange,
 }: TransactionDetailModalProps) {
-  const { setTransactionStatus } = useFraud();
+  const { setTransactionStatus, caseNotes, auditHistory, saveCaseNote } = useFraud();
+  const [noteDraft, setNoteDraft] = useState("");
+
+  useEffect(() => {
+    if (!transaction) return;
+    setNoteDraft(caseNotes[transaction.id] ?? "");
+  }, [transaction, caseNotes]);
 
   if (!transaction) return null;
 
   const status = STATUS_STYLES[transaction.status];
+  const trail = auditHistory[transaction.id] ?? [];
   const scoreColor =
     transaction.riskScore >= 70
       ? "text-[var(--fs-danger)]"
@@ -62,13 +70,56 @@ export function TransactionDetailModal({
 
   function decide(next: Transaction["status"], label: string) {
     if (!transaction) return;
-    setTransactionStatus(transaction.id, next);
+    if (noteDraft.trim()) saveCaseNote(transaction.id, noteDraft.trim());
+    setTransactionStatus(transaction.id, next, noteDraft.trim() || undefined);
     toast.success(`${transaction.id} marked as ${label}.`);
+  }
+
+  async function copyIncidentMarkdown() {
+    if (!transaction) return;
+    const md = [
+      `## Incident Report — ${transaction.id}`,
+      `- **Merchant:** ${transaction.merchant}`,
+      `- **Amount:** $${transaction.amount.toFixed(2)}`,
+      `- **Card:** •••• ${transaction.cardLast4}`,
+      `- **Location:** ${transaction.location} (${transaction.category})`,
+      `- **Risk Score:** ${transaction.riskScore}/100`,
+      `- **Status:** ${status.label}`,
+      noteDraft.trim() ? `- **Analyst Note:** ${noteDraft.trim()}` : "",
+      "",
+      "### Risk Signals",
+      ...transaction.riskFactors.map((f) => `- **${f.label}** (+${f.impact} pts): ${f.detail}`),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(md);
+      toast.success("Markdown incident report copied.");
+    } catch {
+      toast.error("Could not copy report.");
+    }
+  }
+
+  function downloadJsonReport() {
+    if (!transaction) return;
+    const payload = {
+      ...transaction,
+      analystNote: noteDraft.trim() || null,
+      decisionTrail: trail,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${transaction.id.toLowerCase()}-report.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Downloaded ${transaction.id}-report.json`);
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg border-[var(--fs-border-strong)] bg-[var(--fs-sheet)] p-0 text-[var(--fs-ink)]">
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto border-[var(--fs-border-strong)] bg-[var(--fs-sheet)] p-0 text-[var(--fs-ink)]">
         <div className="border-b border-[var(--fs-border)] px-6 py-5">
           <DialogHeader>
             <div className="flex items-start justify-between gap-4 pr-6">
@@ -141,8 +192,99 @@ export function TransactionDetailModal({
             ))}
           </div>
 
+          {/* Analyst Case Note */}
+          <div className="no-print space-y-2">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="fs-case-note"
+                className="text-[11px] font-semibold uppercase tracking-wider text-[var(--fs-muted)]"
+              >
+                Analyst note
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  saveCaseNote(transaction.id, noteDraft.trim());
+                  toast.success("Case note saved locally.");
+                }}
+                className="text-[11px] font-medium text-[var(--fs-cobalt)] hover:underline"
+              >
+                Save note
+              </button>
+            </div>
+            <textarea
+              id="fs-case-note"
+              rows={2}
+              value={noteDraft}
+              onChange={(event) => setNoteDraft(event.target.value)}
+              placeholder="e.g., Confirmed with cardholder via SMS OTP…"
+              className="w-full rounded-md border border-[var(--fs-border-strong)] bg-[var(--fs-subtle)] px-3 py-2 text-[12.5px] text-[var(--fs-ink)] placeholder:text-[var(--fs-faint)] focus:border-[var(--fs-cobalt)] focus:outline-none"
+            />
+          </div>
+
+          {/* Decision Audit Trail */}
+          {trail.length > 0 ? (
+            <div className="space-y-1.5 rounded-md border border-[var(--fs-border)] bg-[var(--fs-subtle)] px-3.5 py-2.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fs-muted)]">
+                Decision trail
+              </p>
+              {trail.slice(0, 4).map((entry, idx) => (
+                <div
+                  key={`${entry.at}-${idx}`}
+                  className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]"
+                >
+                  <span className="font-medium text-[var(--fs-ink)]">
+                    {STATUS_STYLES[entry.status].label}
+                    {entry.note ? (
+                      <span className="ml-1.5 font-normal text-[var(--fs-muted)]">
+                        — {entry.note}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="font-mono text-[10px] text-[var(--fs-faint)]">
+                    {new Date(entry.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {/* Export row */}
+          <div className="no-print flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void copyIncidentMarkdown()}
+              className="fs-btn-outline h-8 gap-1.5 rounded-md px-2.5 text-[11.5px]"
+            >
+              <Copy className="h-3 w-3" />
+              Copy Markdown
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={downloadJsonReport}
+              className="fs-btn-outline h-8 gap-1.5 rounded-md px-2.5 text-[11.5px]"
+            >
+              <Download className="h-3 w-3" />
+              Export JSON
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => window.print()}
+              className="fs-btn-outline h-8 gap-1.5 rounded-md px-2.5 text-[11.5px]"
+            >
+              <Printer className="h-3 w-3" />
+              Print
+            </Button>
+          </div>
+
           {/* Analyst Decision Actions */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--fs-border)] pt-4">
+          <div className="no-print flex flex-wrap items-center justify-between gap-2 border-t border-[var(--fs-border)] pt-4">
             <span className="text-[11.5px] text-[var(--fs-muted)]">Analyst decision:</span>
             <div className="flex flex-wrap gap-2">
               <Button

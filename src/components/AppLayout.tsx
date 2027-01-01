@@ -1,11 +1,14 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   ListFilter,
   MessageSquareText,
+  Search,
   SlidersHorizontal,
 } from "lucide-react";
 
+import { CommandPalette } from "@/components/CommandPalette";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TransactionDetailModal } from "@/components/TransactionDetailModal";
 import { useFraud } from "@/lib/fraud-context";
@@ -42,6 +45,19 @@ const NAV = [
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const { items, settings, selectedTx, closeTransaction } = useFraud();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const alertCount = items.filter(
     (tx) => tx.riskScore >= settings.riskThreshold && tx.status !== "legitimate",
   ).length;
@@ -49,12 +65,24 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--fs-canvas)] text-[var(--fs-ink)] lg:flex">
       {/* Desktop Left Rail */}
-      <aside className="sticky top-0 hidden h-screen w-[236px] shrink-0 flex-col border-r border-[var(--fs-border)] bg-[var(--fs-rail)] px-3.5 py-5 lg:flex">
+      <aside className="no-print sticky top-0 hidden h-screen w-[236px] shrink-0 flex-col border-r border-[var(--fs-border)] bg-[var(--fs-rail)] px-3.5 py-5 lg:flex">
         <div className="px-2">
           <FraudBrand to="/" subtitle="Risk review console" />
         </div>
 
-        <nav className="mt-8 flex flex-1 flex-col gap-0.5" aria-label="Dashboard">
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          className="mt-6 flex h-8 w-full items-center justify-between rounded-md border border-[var(--fs-border)] bg-[var(--fs-sheet)] px-2.5 text-[12px] text-[var(--fs-muted)] transition-colors hover:border-[var(--fs-cobalt)] hover:text-[var(--fs-ink)]"
+        >
+          <span className="flex items-center gap-2">
+            <Search className="h-3.5 w-3.5" />
+            Quick jump…
+          </span>
+          <kbd className="rounded border border-[var(--fs-border)] px-1 font-mono text-[10px]">⌘K</kbd>
+        </button>
+
+        <nav className="mt-4 flex flex-1 flex-col gap-0.5" aria-label="Dashboard">
           {NAV.map((item) => {
             const active = pathname === item.to;
             return (
@@ -149,6 +177,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           if (!open) closeTransaction();
         }}
       />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   );
 }

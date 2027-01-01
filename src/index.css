@@ -310,3 +310,20 @@
     animation: none;
   }
 }
+
+@media print {
+  aside,
+  header,
+  body::before,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .ledger-card,
+  .ledger-sheet {
+    box-shadow: none !important;
+  }
+}
