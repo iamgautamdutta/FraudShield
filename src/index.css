@@ -187,6 +187,52 @@
     transition: background-color 180ms ease, color 180ms ease;
   }
 
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.018;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
+  }
+
+  .dark body::before {
+    opacity: 0.028;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fs-cobalt);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.3);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.5);
+  }
+
   ::selection {
     background-color: var(--fs-cobalt-soft);
     color: var(--fs-ink);
@@ -201,12 +247,14 @@
 
   .font-mono {
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
   }
 
   .ledger-card {
     background-color: var(--fs-sheet);
     border: 1px solid var(--fs-border);
     box-shadow: var(--fs-shadow-card);
+    transition: border-color 180ms ease, box-shadow 220ms ease;
   }
 
   .ledger-sheet {
@@ -219,17 +267,46 @@
     background-color: var(--fs-brand-bg);
     color: var(--fs-brand-fg);
     border: 0;
+    transition: background-color 150ms ease, transform 120ms ease;
   }
   .fs-btn-primary:hover {
     background-color: var(--fs-brand-bg-hover);
+  }
+  .fs-btn-primary:active {
+    transform: translateY(1px);
   }
 
   .fs-btn-outline {
     background-color: var(--fs-sheet);
     color: var(--fs-ink);
     border: 1px solid var(--fs-border-strong);
+    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
   }
   .fs-btn-outline:hover {
     background-color: var(--fs-subtle);
+  }
+  .fs-btn-outline:active {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes ledger-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ledger-rise {
+  animation: ledger-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledger-rise {
+    animation: none;
   }
 }
